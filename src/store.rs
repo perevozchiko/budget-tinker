@@ -115,7 +115,7 @@ pub fn default_path() -> PathBuf {
 }
 pub fn validate(b: &Budget) -> Result<()> {
     if b.version != 1 || !CURRENCIES.contains(&b.base.as_str()) {
-        return Err("Неподдерживаемая версия бюджета или валюта".into());
+        return Err("Unsupported budget version or currency".into());
     }
     let unique = |ids: Vec<&str>| {
         let count = ids.len();
@@ -129,7 +129,7 @@ pub fn validate(b: &Budget) -> Result<()> {
         || !unique(b.transactions.iter().map(|x| x.id.as_str()).collect())
         || !unique(b.snapshots.iter().map(|x| x.id.as_str()).collect())
     {
-        return Err("Повторяющиеся идентификаторы в бюджете".into());
+        return Err("Duplicate budget identifiers".into());
     }
     if !unique(
         b.transactions
@@ -165,7 +165,7 @@ pub fn validate(b: &Budget) -> Result<()> {
             || s.currency == b.base
             || !keys.insert((&s.month, &s.currency))
         {
-            return Err("Некорректный или повторяющийся снимок курса".into());
+            return Err("Invalid or duplicate exchange rate snapshot".into());
         }
     }
     for rule in b.payee_rules.values() {
@@ -174,41 +174,41 @@ pub fn validate(b: &Budget) -> Result<()> {
             .as_ref()
             .is_some_and(|id| !b.categories.iter().any(|c| &c.id == id))
         {
-            return Err("Неизвестная категория в настройках получателя".into());
+            return Err("Unknown category in payee settings".into());
         }
     }
     for a in &b.accounts {
         if !CURRENCIES.contains(&a.currency.as_str()) {
-            return Err("Неизвестная валюта счёта".into());
+            return Err("Unknown account currency".into());
         }
     }
     for t in &b.transactions {
         b.account(&t.account)?;
         t.validate_income_month()?;
         if !valid_date(&t.date) || t.amount.unsigned_abs() > 100_000_000_000_000 {
-            return Err("Некорректная дата или сумма операции".into());
+            return Err("Invalid transaction date or amount".into());
         }
         if let Some(c) = &t.category
             && !b.categories.iter().any(|x| x.id == *c)
         {
-            return Err("Неизвестная категория".into());
+            return Err("Unknown category".into());
         }
         let (base, snapshot) = b.transaction_value(t)?;
         if base != t.base_amount || snapshot != t.snapshot {
-            return Err("Сумма операции не соответствует сохранённому снимку курса".into());
+            return Err("Transaction amount does not match its exchange rate snapshot".into());
         }
         b.validate_splits(t)?;
         if t.reconciled && !t.cleared {
-            return Err("Сверенная операция должна быть подтверждена".into());
+            return Err("A reconciled transaction must be cleared".into());
         }
     }
     b.validate_transfer_rows(&b.transactions)?;
     for key in b.allocations.keys().chain(b.overspending_rules.keys()) {
         let Some((m, c)) = key.split_once('/') else {
-            return Err("Некорректное назначение бюджета".into());
+            return Err("Invalid budget assignment".into());
         };
         if !valid_month(m) || !b.categories.iter().any(|x| x.id == c) {
-            return Err("Неизвестная категория назначения".into());
+            return Err("Unknown budget category".into());
         }
     }
     for s in &b.scheduled {
@@ -222,7 +222,7 @@ pub fn validate(b: &Budget) -> Result<()> {
                 .as_ref()
                 .is_some_and(|c| !b.categories.iter().any(|x| x.id == *c))
         {
-            return Err("Некорректный план операции".into());
+            return Err("Invalid scheduled transaction".into());
         }
         b.validate_splits(&s.transaction)?;
     }
@@ -380,30 +380,32 @@ pub(crate) fn import_csv_bytes(
             && (column("Outflow").is_none() || column("Inflow").is_none()))
     {
         return Err(
-            "Нужны столбцы Date, Payee, Category, Memo и Amount либо Outflow, Inflow".into(),
+            "Required columns: Date, Payee, Category, Memo, and Amount or Outflow/Inflow".into(),
         );
     }
     for (index, row) in reader.records().enumerate() {
         let row = row.map_err(|e| e.to_string())?;
         let get = |name: &str| column(name).and_then(|i| row.get(i)).unwrap_or("");
-        let error = |e: String| format!("Строка {}: {e}", index + 2);
+        let error = |e: String| format!("Row {}: {e}", index + 2);
         if !get("Transfer").is_empty()
             || get("Payee").starts_with("Transfer :")
             || get("Payee").starts_with("Перевод ")
             || get("Category") == "Split"
         {
             return Err(error(
-                "Переводы и split-операции импортируйте через JSON-резервную копию".into(),
+                "Restore transfers and splits from a JSON backup".into(),
             ));
         }
         if !get("Currency").is_empty() && get("Currency") != a.currency {
-            return Err(error("Валюта строки не совпадает с валютой счёта".into()));
+            return Err(error(
+                "Row currency does not match the account currency".into(),
+            ));
         }
         let date = get("Date");
         let parsed = ["%Y-%m-%d", "%m/%d/%y", "%m/%d/%Y", "%d.%m.%Y"]
             .iter()
             .find_map(|f| chrono::NaiveDate::parse_from_str(date, f).ok())
-            .ok_or_else(|| error("Не удалось распознать дату".into()))?
+            .ok_or_else(|| error("Date could not be parsed".into()))?
             .to_string();
         let read_amount = |s: &str| {
             if s.is_empty() {
@@ -422,7 +424,7 @@ pub(crate) fn import_csv_bytes(
             let incoming = read_amount(get("Inflow")).map_err(error)?;
             let outgoing = read_amount(get("Outflow")).map_err(error)?;
             if incoming < 0 || outgoing < 0 || (incoming > 0 && outgoing > 0) {
-                return Err(error("Проверьте расход и приход строки".into()));
+                return Err(error("Check this row's outflow and inflow".into()));
             }
             incoming - outgoing
         };
@@ -450,14 +452,16 @@ pub(crate) fn import_csv_bytes(
             next.payee_rules
                 .get(&payee)
                 .and_then(|r| r.category.clone())
-        } else if category_name.starts_with("Income") || category_name == "Доход / без категории"
+        } else if category_name.starts_with("Income")
+            // Exports written before the English migration.
+            || category_name == "Доход / без категории"
         {
             None
         } else {
             let (group, name) = category_name
                 .split_once(':')
                 .map(|(g, n)| (g.trim(), n.trim()))
-                .unwrap_or(("Импорт", category_name));
+                .unwrap_or(("Import", category_name));
             if let Some(c) = next.categories.iter().find(|c| c.name == name) {
                 Some(c.id.clone())
             } else {

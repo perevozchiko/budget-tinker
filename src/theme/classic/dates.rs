@@ -90,18 +90,18 @@ pub fn date_calendar(ui: &mut Ui, value: &mut String, response: &Response, ancho
                             chrono::NaiveDate::parse_from_str(&format!("{month}-01"), "%Y-%m-%d")
                                 .unwrap();
                         let names = [
-                            "Январь",
-                            "Февраль",
-                            "Март",
-                            "Апрель",
-                            "Май",
-                            "Июнь",
-                            "Июль",
-                            "Август",
-                            "Сентябрь",
-                            "Октябрь",
-                            "Ноябрь",
-                            "Декабрь",
+                            "January",
+                            "February",
+                            "March",
+                            "April",
+                            "May",
+                            "June",
+                            "July",
+                            "August",
+                            "September",
+                            "October",
+                            "November",
+                            "December",
                         ];
                         let label = format!(
                             "{}  {}",
@@ -231,5 +231,5 @@ fn account_calendar_button(ui: &mut Ui) -> Response {
         ui.painter()
             .hline(icon.x_range(), y, Stroke::new(0.7_f32, BORDER));
     }
-    response.on_hover_text(crate::i18n::tr(ui.ctx(), "Выбрать дату"))
+    response.on_hover_text(crate::i18n::tr(ui.ctx(), "Choose date"))
 }

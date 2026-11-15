@@ -7,7 +7,7 @@ impl App {
         self.chrome.screen = Some(screen);
         self.chrome.print_preview = false;
         self.chrome.name = if screen == Screen::New {
-            i18n::tr_language(self.preferences.language, "Мой бюджет")
+            i18n::tr_language(self.preferences.language, "My Budget")
         } else {
             self.b.name.clone()
         };
@@ -16,7 +16,7 @@ impl App {
     }
     pub(in crate::ui) fn switch_budget(&mut self, path: &Path, new: Option<Budget>) -> Result<()> {
         if new.is_some() && path.exists() {
-            return Err("Выберите новое имя файла: этот бюджет уже существует".into());
+            return Err("Choose a new filename: this budget already exists".into());
         }
         let existing = if new.is_none() {
             Some(store::read_budget(path)?)
@@ -59,7 +59,7 @@ impl App {
         self.preferences.last_budget = Some(path.to_owned());
         self.save_preferences();
         self.chrome.versions_dirty = true;
-        self.notify("Бюджет открыт", false);
+        self.notify("Budget opened", false);
         Ok(())
     }
 }

@@ -15,13 +15,13 @@ fn main() {
         .add_account("Savings", "EUR", true, 150_000, &day)
         .unwrap();
     for (name, allocated, spent, payee, account) in [
-        ("Аренда / ипотека", 90_000, -85_000, "Rent", &bank),
-        ("Продукты", 40_000, -7114, "Supermarket", &cash),
-        ("Кафе и рестораны", 15_000, -4200, "Coffee Shop", &bank),
-        ("Транспорт", 8000, -1448, "Transit", &cash),
-        ("Интернет", 3500, -2990, "Internet provider", &bank),
-        ("Резервный фонд", 70_000, 0, "", &bank),
-        ("Отпуск", 40_000, 0, "", &bank),
+        ("Rent/Mortgage", 90_000, -85_000, "Rent", &bank),
+        ("Groceries", 40_000, -7114, "Supermarket", &cash),
+        ("Restaurants", 15_000, -4200, "Coffee Shop", &bank),
+        ("Transportation", 8000, -1448, "Transit", &cash),
+        ("Internet", 3500, -2990, "Internet provider", &bank),
+        ("Emergency Fund", 70_000, 0, "", &bank),
+        ("Vacation", 40_000, 0, "", &bank),
     ] {
         let c = b
             .categories
@@ -58,7 +58,7 @@ fn main() {
     let c = b
         .categories
         .iter()
-        .find(|c| c.name == "Интернет")
+        .find(|c| c.name == "Internet")
         .unwrap()
         .id
         .clone();

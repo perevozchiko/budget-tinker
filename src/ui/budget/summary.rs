@@ -82,7 +82,7 @@ impl App {
                 6,
                 Color32::from_gray(181),
             )
-            .l_on_hover_text("Заметка к месяцу")
+            .l_on_hover_text("Month note")
             .clicked()
             {
                 self.open(DialogKind::Note(format!("month:{month}")));
@@ -115,36 +115,22 @@ impl App {
                 .take(3)
                 .collect::<String>();
             let short = name.chars().take(3).collect::<String>();
-            let english = self.preferences.language == i18n::Language::En;
             let title_case = |s: String| {
-                if english {
-                    let mut c = s.chars();
-                    format!(
-                        "{}{}",
-                        c.next().unwrap_or(' '),
-                        c.as_str().to_ascii_lowercase()
-                    )
-                } else {
-                    s
-                }
+                let mut c = s.chars();
+                format!(
+                    "{}{}",
+                    c.next().unwrap_or(' '),
+                    c.as_str().to_ascii_lowercase()
+                )
             };
             let prev_name = title_case(prev_name);
             let short = title_case(short);
-            let labels = if english {
-                [
-                    format!("Not Budgeted in {prev_name}"),
-                    format!("Overspent in {prev_name}"),
-                    format!("Income for {short}"),
-                    format!("Budgeted in {short}"),
-                ]
-            } else {
-                [
-                    format!("Не назначено в {prev_name}"),
-                    format!("Перерасход в {prev_name}"),
-                    format!("Доход за {short}"),
-                    format!("Назначено в {short}"),
-                ]
-            };
+            let labels = [
+                format!("Not Budgeted in {prev_name}"),
+                format!("Overspent in {prev_name}"),
+                format!("Income for {short}"),
+                format!("Budgeted in {short}"),
+            ];
             if !collapsed {
                 for (line, (value, label)) in [
                     previous,
@@ -240,7 +226,7 @@ impl App {
                     p.l_text(
                         egui::pos2(card.center().x + 20., card.top() + label_y),
                         egui::Align2::CENTER_CENTER,
-                        "Доступно для распределения",
+                        "Available to Budget",
                         crate::palette::bold(11.),
                         Color32::WHITE,
                     );
@@ -249,7 +235,7 @@ impl App {
                     p.l_text(
                         egui::pos2(card.center().x + 20., card.top() + amount_y),
                         egui::Align2::CENTER_CENTER,
-                        "Бюджет недоступен",
+                        "Budget unavailable",
                         crate::palette::bold(15.),
                         Color32::from_rgb(255, 213, 127),
                     );

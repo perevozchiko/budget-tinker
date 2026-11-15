@@ -20,17 +20,11 @@ mod platform {
     impl NativeMenu {
         pub fn new(language: Language, ctx: &egui::Context) -> Self {
             let menu = Menu::new();
-            let title = |en: &str, ru: &str| {
-                if language == Language::En {
-                    en.to_owned()
-                } else {
-                    ru.to_owned()
-                }
-            };
-            let item = |id: &str, en: &str, ru: &str, key: Option<(Code, bool)>| {
+            let title = |en: &str| en.to_owned();
+            let item = |id: &str, en: &str, key: Option<(Code, bool)>| {
                 MenuItem::with_id(
                     id,
-                    title(en, ru),
+                    title(en),
                     true,
                     key.map(|(code, shift)| {
                         Accelerator::new(
@@ -46,217 +40,121 @@ mod platform {
             };
             let app = Submenu::new("BudgetTinker", true);
             app.append_items(&[
-                &item(
-                    "about",
-                    "About BudgetTinker",
-                    "О программе BudgetTinker",
-                    None,
-                ),
+                &item("about", "About BudgetTinker", None),
                 &System::separator(),
-                &item(
-                    "preferences",
-                    "Preferences…",
-                    "Настройки…",
-                    Some((Code::Comma, false)),
-                ),
+                &item("preferences", "Preferences…", Some((Code::Comma, false))),
                 &System::separator(),
-                &System::hide(Some(&title("Hide BudgetTinker", "Скрыть BudgetTinker"))),
-                &System::hide_others(Some(&title("Hide Others", "Скрыть остальные"))),
-                &System::show_all(Some(&title("Show All", "Показать все"))),
+                &System::hide(Some(&title("Hide BudgetTinker"))),
+                &System::hide_others(Some(&title("Hide Others"))),
+                &System::show_all(Some(&title("Show All"))),
                 &System::separator(),
-                &item(
-                    "quit",
-                    "Quit BudgetTinker",
-                    "Завершить BudgetTinker",
-                    Some((Code::KeyQ, false)),
-                ),
+                &item("quit", "Quit BudgetTinker", Some((Code::KeyQ, false))),
             ])
             .unwrap();
-            let file = Submenu::new(title("File", "Файл"), true);
-            let versions = Submenu::new(
-                title("Load Another Version", "Загрузить другую версию"),
-                true,
-            );
+            let file = Submenu::new(title("File"), true);
+            let versions = Submenu::new(title("Load Another Version"), true);
             let mut document_items = Vec::new();
-            for (id, en, ru, key) in [
-                (
-                    "new",
-                    "Create a New Budget…",
-                    "Создать новый бюджет…",
-                    Some((Code::KeyN, true)),
-                ),
-                ("open", "Open…", "Открыть…", Some((Code::KeyO, false))),
-                (
-                    "save_version",
-                    "Save a Version",
-                    "Сохранить версию",
-                    Some((Code::KeyS, false)),
-                ),
+            for (id, en, key) in [
+                ("new", "Create a New Budget…", Some((Code::KeyN, true))),
+                ("open", "Open…", Some((Code::KeyO, false))),
+                ("save_version", "Save a Version", Some((Code::KeyS, false))),
             ] {
                 if id == "save_version" {
                     file.append(&System::separator()).unwrap();
                 }
-                let entry = item(id, en, ru, key);
+                let entry = item(id, en, key);
                 file.append(&entry).unwrap();
                 document_items.push(entry);
             }
             file.append(&versions).unwrap();
-            for (id, en, ru) in [
-                ("fresh", "Make a Fresh Start…", "Начать заново…"),
-                ("-", "", ""),
-                (
-                    "import",
-                    "Import Transactions from Your Bank…",
-                    "Импорт операций из банка…",
-                ),
-                (
-                    "wifi",
-                    "Wi-Fi Sync with Mobile Device…",
-                    "Синхронизация с устройством по Wi-Fi…",
-                ),
-                ("-", "", ""),
-                ("properties", "Budget Properties…", "Свойства бюджета…"),
-                ("-", "", ""),
-                ("export", "Export…", "Экспорт…"),
-                ("print", "Print…", "Напечатать…"),
+            for (id, en) in [
+                ("fresh", "Make a Fresh Start…"),
+                ("-", ""),
+                ("import", "Import Transactions from Your Bank…"),
+                ("wifi", "Wi-Fi Sync with Mobile Device…"),
+                ("-", ""),
+                ("properties", "Budget Properties…"),
+                ("-", ""),
+                ("export", "Export…"),
+                ("print", "Print…"),
             ] {
                 if id == "-" {
                     file.append(&System::separator()).unwrap();
                     continue;
                 }
-                let entry = item(id, en, ru, (id == "print").then_some((Code::KeyP, false)));
+                let entry = item(id, en, (id == "print").then_some((Code::KeyP, false)));
                 file.append(&entry).unwrap();
                 document_items.push(entry);
             }
-            let backup = Submenu::new(title("Backup", "Резервная копия"), true);
+            let backup = Submenu::new(title("Backup"), true);
             backup
                 .append_items(&[
-                    &item("backup", "Export JSON…", "Экспорт JSON…", None),
-                    &item("restore", "Restore JSON…", "Восстановить JSON…", None),
-                    &item(
-                        "reveal",
-                        "Show Budget in Finder",
-                        "Показать бюджет в Finder",
-                        None,
-                    ),
+                    &item("backup", "Export JSON…", None),
+                    &item("restore", "Restore JSON…", None),
+                    &item("reveal", "Show Budget in Finder", None),
                 ])
                 .unwrap();
             file.append_items(&[&System::separator(), &backup]).unwrap();
-            let edit = Submenu::new(title("Edit", "Правка"), true);
-            let undo = item("undo", "Undo", "Отменить", Some((Code::KeyZ, false)));
-            let redo = item("redo", "Redo", "Повторить", Some((Code::KeyZ, true)));
+            let edit = Submenu::new(title("Edit"), true);
+            let undo = item("undo", "Undo", Some((Code::KeyZ, false)));
+            let redo = item("redo", "Redo", Some((Code::KeyZ, true)));
             edit.append_items(&[
                 &undo,
                 &redo,
                 &System::separator(),
-                &item("cut", "Cut", "Вырезать", Some((Code::KeyX, false))),
-                &item("copy", "Copy", "Скопировать", Some((Code::KeyC, false))),
-                &item("paste", "Paste", "Вставить", Some((Code::KeyV, false))),
-                &item(
-                    "select_all",
-                    "Select All",
-                    "Выбрать все",
-                    Some((Code::KeyA, false)),
-                ),
+                &item("cut", "Cut", Some((Code::KeyX, false))),
+                &item("copy", "Copy", Some((Code::KeyC, false))),
+                &item("paste", "Paste", Some((Code::KeyV, false))),
+                &item("select_all", "Select All", Some((Code::KeyA, false))),
             ])
             .unwrap();
-            let view = Submenu::new(title("View", "Вид"), true);
-            for (id, en, ru, key) in [
-                (
-                    "accounts",
-                    "Go to Accounts",
-                    "Перейти к счетам",
-                    Code::Digit1,
-                ),
-                ("budget", "Go to Budget", "Перейти к бюджету", Code::Digit2),
-                (
-                    "reports",
-                    "Go to Reports",
-                    "Перейти к отчётам",
-                    Code::Digit3,
-                ),
-                (
-                    "payees",
-                    "Go to Payee Settings",
-                    "Настройки получателей",
-                    Code::Digit4,
-                ),
+            let view = Submenu::new(title("View"), true);
+            for (id, en, key) in [
+                ("accounts", "Go to Accounts", Code::Digit1),
+                ("budget", "Go to Budget", Code::Digit2),
+                ("reports", "Go to Reports", Code::Digit3),
+                ("payees", "Go to Payee Settings", Code::Digit4),
             ] {
-                view.append(&item(id, en, ru, Some((key, false)))).unwrap();
+                view.append(&item(id, en, Some((key, false)))).unwrap();
             }
             view.append_items(&[
                 &System::separator(),
-                &item(
-                    "scheduled",
-                    "Scheduled Transactions",
-                    "Плановые операции",
-                    None,
-                ),
+                &item("scheduled", "Scheduled Transactions", None),
             ])
             .unwrap();
-            let window = Submenu::new(title("Window", "Окно"), true);
+            let window = Submenu::new(title("Window"), true);
             window
                 .append_items(&[
-                    &System::minimize(Some(&title("Minimize", "Свернуть"))),
-                    &System::zoom(Some(&title("Zoom", "Масштабировать"))),
-                    &item("fullscreen", "Enter Full Screen", "На весь экран", None),
+                    &System::minimize(Some(&title("Minimize"))),
+                    &System::zoom(Some(&title("Zoom"))),
+                    &item("fullscreen", "Enter Full Screen", None),
                     &System::separator(),
-                    &item(
-                        "front",
-                        "Bring All to Front",
-                        "Все окна на передний план",
-                        None,
-                    ),
+                    &item("front", "Bring All to Front", None),
                 ])
                 .unwrap();
-            let help = Submenu::new(title("Help", "Справка"), true);
+            let help = Submenu::new(title("Help"), true);
             help.append_items(&[
-                &item("help", "Online Help", "Справка", None),
-                &item("getting_started", "Getting Started", "Первые шаги", None),
+                &item("help", "Online Help", None),
+                &item("getting_started", "Getting Started", None),
                 &System::separator(),
-                &item("release_notes", "Release Notes", "История изменений", None),
+                &item("release_notes", "Release Notes", None),
             ])
             .unwrap();
-            let walkthroughs = Submenu::new(title("Walkthroughs", "Обучение"), true);
+            let walkthroughs = Submenu::new(title("Walkthroughs"), true);
             walkthroughs
                 .append_items(&[
-                    &item(
-                        "walkthrough",
-                        "Getting Started with BudgetTinker",
-                        "Начало работы с BudgetTinker",
-                        None,
-                    ),
-                    &item(
-                        "credit_basics",
-                        "Credit Card Basics",
-                        "Основы кредитных карт",
-                        None,
-                    ),
-                    &item(
-                        "credit_payments",
-                        "Credit Card Payments",
-                        "Платежи по кредитным картам",
-                        None,
-                    ),
+                    &item("walkthrough", "Getting Started with BudgetTinker", None),
+                    &item("credit_basics", "Credit Card Basics", None),
+                    &item("credit_payments", "Credit Card Payments", None),
                 ])
                 .unwrap();
             help.append_items(&[
                 &walkthroughs,
                 &System::separator(),
-                &item(
-                    "diagnostics",
-                    "Enable/Disable Diagnostics Mode…",
-                    "Режим диагностики…",
-                    None,
-                ),
-                &item(
-                    "technical",
-                    "Technical Information…",
-                    "Техническая информация…",
-                    None,
-                ),
+                &item("diagnostics", "Enable/Disable Diagnostics Mode…", None),
+                &item("technical", "Technical Information…", None),
                 &System::separator(),
-                &item("privacy", "Privacy Policy", "Конфиденциальность", None),
+                &item("privacy", "Privacy Policy", None),
             ])
             .unwrap();
             menu.append_items(&[&app, &file, &edit, &view, &window, &help])
@@ -299,15 +197,7 @@ mod platform {
             }
             if versions.is_empty() {
                 self.versions
-                    .append(&MenuItem::new(
-                        if self.language == Language::En {
-                            "No saved versions"
-                        } else {
-                            "Нет сохранённых версий"
-                        },
-                        false,
-                        None,
-                    ))
+                    .append(&MenuItem::new("No saved versions", false, None))
                     .unwrap();
             }
             for (id, date) in versions {

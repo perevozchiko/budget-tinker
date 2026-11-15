@@ -94,7 +94,7 @@ impl App {
             scheduled_editor: None,
             reconciliation: None,
             dialog: None,
-            notice: "Все изменения сохраняются автоматически на этом Mac".into(),
+            notice: "Changes are saved automatically on this Mac".into(),
             is_error: false,
             undo: vec![],
             redo: vec![],
@@ -161,7 +161,7 @@ impl App {
         {
             self.account = None;
         }
-        self.notify("Сохранено локально", false);
+        self.notify("Saved locally", false);
         Ok(())
     }
     pub(in crate::ui) fn change(&mut self, f: impl FnOnce(&mut Budget) -> Result<()>) {
@@ -195,14 +195,7 @@ impl App {
                     {
                         self.reconciliation = None;
                     }
-                    self.notify(
-                        if redo {
-                            "Повторено"
-                        } else {
-                            "Отменено"
-                        },
-                        false,
-                    );
+                    self.notify(if redo { "Redone" } else { "Undone" }, false);
                 }
                 Err(e) => {
                     if redo {

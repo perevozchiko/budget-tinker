@@ -77,7 +77,7 @@ impl App {
             }
             DialogKind::Category => {
                 d.fields[1] = "New Category".into();
-                d.fields[0] = i18n::tr_language(self.preferences.language, "Повседневные расходы");
+                d.fields[0] = i18n::tr_language(self.preferences.language, "Everyday Expenses");
                 d.fields[7] = d.fields[0].clone();
             }
             DialogKind::EditCategory(cid) => {

@@ -63,7 +63,7 @@ fn add_button(ui: &mut Ui, rect: Rect, id: egui::Id) -> Response {
 }
 
 pub fn header(ui: &mut Ui, rect: Rect) -> HeaderAction {
-    let label = i18n::tr(ui.ctx(), "Категории");
+    let label = i18n::tr(ui.ctx(), "Categories");
     let text = ui
         .painter()
         .layout_no_wrap(label, FontId::proportional(14.), classic::TEXT);
@@ -226,7 +226,7 @@ pub fn hidden_row(
     rect: Rect,
     budget: &budgettinker::model::Budget,
 ) -> Option<UnhideAction> {
-    let title = i18n::tr(ui.ctx(), "Скрытые категории");
+    let title = i18n::tr(ui.ctx(), "Hidden Categories");
     ui.painter().text(
         rect.left_center() + Vec2::new(8., 0.),
         egui::Align2::LEFT_CENTER,
@@ -240,7 +240,7 @@ pub fn hidden_row(
     );
     let button = ui.put(
         button_rect,
-        classic::Button::new(i18n::tr(ui.ctx(), "Показать")).small(),
+        classic::Button::new(i18n::tr(ui.ctx(), "Unhide")).small(),
     );
     let mut action = None;
     let popup = egui::Popup::menu(&button)
@@ -275,11 +275,8 @@ pub fn hidden_row(
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.label(
-                        egui::RichText::new(i18n::tr(
-                            ui.ctx(),
-                            "Нажмите на категорию, чтобы показать её",
-                        ))
-                        .size(14.),
+                        egui::RichText::new(i18n::tr(ui.ctx(), "Click a category to unhide it"))
+                            .size(14.),
                     );
                 });
             ui.separator();
@@ -330,7 +327,7 @@ pub fn hidden_row(
             let unhide_all = ui.horizontal(|ui| {
                 ui.add_space(12.);
                 ui.link(
-                    egui::RichText::new(i18n::tr(ui.ctx(), "Показать все"))
+                    egui::RichText::new(i18n::tr(ui.ctx(), "Unhide All"))
                         .size(14.)
                         .strong()
                         .color(egui::Color32::from_rgb(0, 94, 255))

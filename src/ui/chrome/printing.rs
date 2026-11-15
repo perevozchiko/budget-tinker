@@ -33,10 +33,10 @@ impl App {
         } else {
             lines.push_str(&format!(
                 "{:<36} {:>14} {:>14} {:>14}\n",
-                i18n::tr(ctx, "Категории"),
-                i18n::tr(ctx, "Назначено"),
-                i18n::tr(ctx, "Расходы"),
-                i18n::tr(ctx, "Остаток")
+                i18n::tr(ctx, "Categories"),
+                i18n::tr(ctx, "Budgeted"),
+                i18n::tr(ctx, "Expenses"),
+                i18n::tr(ctx, "Balance")
             ));
             for cat in &self.b.categories {
                 lines.push_str(&format!(
@@ -80,7 +80,7 @@ function run(args) {
             .frame(Frame::new().fill(classic::CHROME).inner_margin(12))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    ui.l_label(RichText::new("Предварительный просмотр печати").size(16.));
+                    ui.l_label(RichText::new("Print Preview").size(16.));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if classic::button(ui, "×").clicked() {
                             self.chrome.print_preview = false;
@@ -89,7 +89,7 @@ function run(args) {
                 });
                 ui.add_space(10.);
                 ui.horizontal(|ui| {
-                    if classic::button(ui, "Печать…").clicked()
+                    if classic::button(ui, "Print…").clicked()
                         && let Err(e) = self.print_current(ctx)
                     {
                         self.notify(e, true);
@@ -106,7 +106,7 @@ function run(args) {
                             self.notify(error, true);
                         }
                     }
-                    ui.l_label("Масштаб");
+                    ui.l_label("Zoom");
                     ui.add(egui::Slider::new(&mut zoom, 0.5..=2.).show_value(false));
                     ui.label(format!("{:.0}%", zoom * 100.));
                 });
@@ -169,9 +169,7 @@ function run(args) {
                                         .striped(true)
                                         .spacing([16. * zoom, 8. * zoom])
                                         .show(ui, |ui| {
-                                            for title in
-                                                ["Дата", "Получатель", "Категория", "Сумма"]
-                                            {
+                                            for title in ["Date", "Payee", "Category", "Amount"] {
                                                 ui.l_strong(title);
                                             }
                                             ui.end_row();
@@ -194,7 +192,7 @@ function run(args) {
                                     ui.l_label(
                                         RichText::new(format!(
                                             "{}: {}",
-                                            i18n::tr(ctx, "Доступно для распределения"),
+                                            i18n::tr(ctx, "Available to Budget"),
                                             self.b
                                                 .available(&self.month)
                                                 .map(|v| i18n::money(v, &self.b.base))
@@ -208,7 +206,7 @@ function run(args) {
                                         .spacing([22. * zoom, 8. * zoom])
                                         .show(ui, |ui| {
                                             for title in
-                                                ["Категории", "Назначено", "Расходы", "Остаток"]
+                                                ["Categories", "Budgeted", "Expenses", "Balance"]
                                             {
                                                 ui.l_strong(title);
                                             }

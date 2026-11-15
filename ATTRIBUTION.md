@@ -5,7 +5,7 @@
 | Paths | Author / source | License and notices |
 | --- | --- | --- |
 | `assets/icon-artwork.png`, `assets/app-icon.png`, `assets/BudgetTinker.ico` | User-supplied BudgetTinker release kit; background edited with built-in imagegen on 2026-10-28 at the owner’s request to match the interface’s teal texture. Processed into platform formats. | [Artwork license](assets/LICENSE.md): MIT OR Apache-2.0 to the extent the project can grant rights; no exclusive copyright, trademark registration or uniqueness claim. The artwork PNG is authoritative. Packaging scales it to 824×824 on a transparent 1024×1024 canvas for Dock sizing and clips the rounded-square boundary. The same padded PNG is embedded by eframe and converted to .icns. |
-| `locales/en.json`, `src/theme/icons.rs` | Existing local project, English labels and code-drawn UI symbols | MIT OR Apache-2.0. |
+| `locales/stored-text.json`, `src/theme/icons.rs` | Existing local project, English labels for text stored by older budgets and code-drawn UI symbols | MIT OR Apache-2.0. |
 | `tests/fixtures/bank/**`, `tests/fixtures/legacy/*.yfull` | Synthetic local regression scenarios: fabricated accounts, payees, dates and amounts | MIT OR Apache-2.0 (see LICENSE-STATUS.md). File extensions/field names describe interoperability, not bundled proprietary application code. |
 | `tests/fixtures/bank/matching/expected.json` | Synthetic financial projections and observed match outcomes from local regression research | MIT OR Apache-2.0 (see LICENSE-STATUS.md). Contains test facts only; no executable, resource, UI screenshot or commercial application source. |
 | `examples/*.rs` | Local synthetic demo generators | MIT OR Apache-2.0 (see LICENSE-STATUS.md). |

@@ -16,7 +16,7 @@ impl App {
             ui.scope_builder(egui::UiBuilder::new().max_rect(form), |ui| {
                 ui.horizontal_top(|ui| {
                     ui.allocate_ui_with_layout(Vec2::new(200., height), Layout::top_down(Align::RIGHT), |ui| {
-                        let title = match screen { Screen::Preferences => "Настройки", Screen::Properties => "Свойства\nбюджета", Screen::New => "Создание\nбюджета", Screen::Open => "Открыть\nбюджет" };
+                        let title = match screen { Screen::Preferences => "Settings", Screen::Properties => "Budget\nProperties", Screen::New => "Budget\nSetup", Screen::Open => "Open\nBudget" };
                         ui.l_label(RichText::new(title).font(crate::palette::bold(30.)).color(Color32::WHITE));
                     });
                     ui.add_space(18.);
@@ -24,50 +24,50 @@ impl App {
                         ui.spacing_mut().item_spacing = Vec2::new(7., 6.);
                         match screen {
                             Screen::Preferences => {
-                                section(ui, "Запуск", |ui| { if ui.l_checkbox(&mut self.preferences.open_recent, "При запуске открывать последний бюджет").changed() { self.save_preferences(); } });
-                                section(ui, "Облачная синхронизация: отключена", |ui| {
-                                    ui.l_label("Бюджет сохраняется на этом Mac. Синхронизация с Dropbox и мобильными приложениями не подключена.");
-                                    ui.add_enabled_ui(false, |ui| { classic::button(ui, "Включить облачную синхронизацию"); });
+                                section(ui, "Startup", |ui| { if ui.l_checkbox(&mut self.preferences.open_recent, "On startup, open the most recently accessed budget.").changed() { self.save_preferences(); } });
+                                section(ui, "Cloud Sync: Deactivated", |ui| {
+                                    ui.l_label("Your budget is saved on this Mac. Dropbox and mobile sync are not connected.");
+                                    ui.add_enabled_ui(false, |ui| { classic::button(ui, "Activate Cloud Sync"); });
                                 });
-                                section(ui, "Папка бюджета", |ui| {
+                                section(ui, "Local Budget Folder", |ui| {
                                     let mut path = self.store.path.parent().unwrap_or(Path::new(".")).display().to_string();
                                     ui.add(egui::TextEdit::singleline(&mut path).desired_width(400.).interactive(false).text_color(INK));
-                                    if classic::button(ui, if cfg!(target_os = "macos") { "Показать в Finder" } else { "Show Budget Folder" }).clicked() && let Err(error) = crate::desktop::reveal_budget(&self.store.path) { c.error = error; }
+                                    if classic::button(ui, if cfg!(target_os = "macos") { "Show in Finder" } else { "Show Budget Folder" }).clicked() && let Err(error) = crate::desktop::reveal_budget(&self.store.path) { c.error = error; }
                                 });
-                                if classic::large_button(ui, "Готово", Vec2::new(160., 46.), true).clicked() { c.screen = None; }
+                                if classic::large_button(ui, "Done", Vec2::new(160., 46.), true).clicked() { c.screen = None; }
                             }
                             Screen::Open => {
-                                ui.l_label(RichText::new("Выберите бюджет BudgetTinker").size(17.));
-                                ui.l_label("Откройте файл бюджета SQLite или восстановите резервную копию JSON.");
+                                ui.l_label(RichText::new("Choose a BudgetTinker budget").size(17.));
+                                ui.l_label("Open a SQLite budget file or restore a JSON backup.");
                                 ui.add_space(14.);
-                                if classic::large_button(ui, "Открыть бюджет", Vec2::new(400., 46.), true).clicked()
+                                if classic::large_button(ui, "Open a budget", Vec2::new(400., 46.), true).clicked()
                                     && let Some(path) = self.choose_file(false, "budgettinker", ctx) {
                                         match self.switch_budget(Path::new(&path), None) { Ok(()) => c.screen = None, Err(e) => c.error = e }
                                 }
-                                if classic::large_button(ui, "Восстановить копию JSON", Vec2::new(400., 46.), false).clicked() { c.screen = None; self.open(DialogKind::Restore); }
+                                if classic::large_button(ui, "Restore a JSON backup", Vec2::new(400., 46.), false).clicked() { c.screen = None; self.open(DialogKind::Restore); }
                                 if classic::large_button(ui, "Import Legacy Budget…", Vec2::new(400., 46.), false).clicked() { c.screen = None; self.open(DialogKind::ImportLegacyBudget); }
-                                if classic::button(ui, "Отмена").clicked() { c.screen = None; }
+                                if classic::button(ui, "Cancel").clicked() { c.screen = None; }
                             }
                             Screen::Properties | Screen::New => {
-                                section(ui, "Название бюджета:", |ui| { ui.add(egui::TextEdit::singleline(&mut c.name).font(FontId::proportional(18.)).margin(9).text_color(INK).desired_width(400.)); });
-                                section(ui, "Хранение бюджета", |ui| {
-                                    ui.l_label("Бюджет сохраняется автоматически на этом Mac.");
-                                    ui.l_label("Нет, оставить локальным");
+                                section(ui, "Budget Name:", |ui| { ui.add(egui::TextEdit::singleline(&mut c.name).font(FontId::proportional(18.)).margin(9).text_color(INK).desired_width(400.)); });
+                                section(ui, "Budget Storage", |ui| {
+                                    ui.l_label("Your budget is saved automatically on this Mac.");
+                                    ui.l_label("No, leave it local");
                                 });
-                                section(ui, "Форматы валюты и даты:", |ui| {
+                                section(ui, "Currency & Date Formats:", |ui| {
                                     egui::Grid::new("budget_formats").spacing([12., 8.]).show(ui, |ui| {
-                                        ui.l_label("Валюта:");
+                                        ui.l_label("Currency:");
                                         ui.add_enabled_ui(screen == Screen::New || (self.b.accounts.is_empty() && self.b.snapshots.is_empty() && self.b.allocations.is_empty()), |ui| { ui.visuals_mut().override_text_color = Some(INK); currency_combo(ui, "property_currency", &mut c.currency); });
                                         ui.end_row();
-                                        ui.l_label("Формат суммы:"); ui.label(format!("{}9,876.54", match c.currency.as_str() { "EUR" => "€", "USD" => "$", "GBP" => "£", _ => "" })); ui.end_row();
-                                        ui.l_label("Формат даты:"); ui.label(today()); ui.end_row();
+                                        ui.l_label("Number Format:"); ui.label(format!("{}9,876.54", match c.currency.as_str() { "EUR" => "€", "USD" => "$", "GBP" => "£", _ => "" })); ui.end_row();
+                                        ui.l_label("Date Format:"); ui.label(today()); ui.end_row();
                                     });
                                 });
                                 ui.horizontal(|ui| {
-                                    if classic::large_button(ui, "Отмена", Vec2::new(130., 46.), false).clicked() { c.screen = None; }
-                                    if classic::large_button(ui, if screen == Screen::New { "Создать бюджет" } else { "Сохранить изменения" }, Vec2::new(192., 46.), true).clicked() {
+                                    if classic::large_button(ui, "Cancel", Vec2::new(130., 46.), false).clicked() { c.screen = None; }
+                                    if classic::large_button(ui, if screen == Screen::New { "Create Budget" } else { "Save Changes" }, Vec2::new(192., 46.), true).clicked() {
                                         let mut canceled = false;
-                                        let result = if c.name.trim().is_empty() { Err("Введите название бюджета".into()) }
+                                        let result = if c.name.trim().is_empty() { Err("Enter a budget name".into()) }
                                         else if screen == Screen::New {
                                             if let Some(path) = self.choose_file(true, "budgettinker", ctx) {
                                                 let mut b = Budget::new(&c.currency); b.name = c.name.trim().into();

@@ -140,24 +140,24 @@ pub fn parse_fixed(s: &str, digits: u32) -> Result<i64> {
     let raw = s.strip_prefix(['-', '+']).unwrap_or(&s);
     let parts: Vec<_> = raw.split('.').collect();
     if parts.len() > 2 || parts[0].is_empty() || !parts[0].bytes().all(|c| c.is_ascii_digit()) {
-        return Err("Введите число, например 1234,56".into());
+        return Err("Enter a number, for example 1234.56".into());
     }
     let fraction = parts.get(1).copied().unwrap_or("");
     if fraction.len() > digits as usize || !fraction.bytes().all(|c| c.is_ascii_digit()) {
-        return Err(format!("Допустимо знаков после запятой: {digits}"));
+        return Err(format!("Maximum decimal places: {digits}"));
     }
-    let whole: i64 = parts[0].parse().map_err(|_| "Слишком большая сумма")?;
+    let whole: i64 = parts[0].parse().map_err(|_| "Amount is too large")?;
     let frac: i64 = if fraction.is_empty() {
         0
     } else {
-        fraction.parse().map_err(|_| "Некорректная дробь")?
+        fraction.parse().map_err(|_| "Invalid decimal")?
     };
     let amount = whole
         .checked_mul(10_i64.pow(digits))
         .and_then(|v| v.checked_add(frac * 10_i64.pow(digits - fraction.len() as u32)))
-        .ok_or("Слишком большая сумма")?;
+        .ok_or("Amount is too large")?;
     if amount > 100_000_000_000_000 {
-        return Err("Слишком большая сумма".into());
+        return Err("Amount is too large".into());
     }
     Ok(if negative { -amount } else { amount })
 }
@@ -185,7 +185,7 @@ pub fn money(value: i64, currency: &str) -> String {
 }
 pub fn convert(value: i64, from: &str, to: &str, rate: i64) -> Result<i64> {
     if rate <= 0 {
-        return Err("Курс должен быть положительным".into());
+        return Err("The exchange rate must be positive".into());
     }
     let numerator = value as i128 * rate as i128 * 10_i128.pow(decimals(to));
     let denominator = RATE_SCALE as i128 * 10_i128.pow(decimals(from));
@@ -194,7 +194,7 @@ pub fn convert(value: i64, from: &str, to: &str, rate: i64) -> Result<i64> {
     } else {
         (numerator + denominator / 2) / denominator
     };
-    i64::try_from(rounded).map_err(|_| "Переполнение при конвертации".into())
+    i64::try_from(rounded).map_err(|_| "Currency conversion overflow".into())
 }
 
 #[derive(Clone, Serialize, Deserialize, Debug)]

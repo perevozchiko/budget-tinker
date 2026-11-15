@@ -130,7 +130,7 @@ fn parse_bytes(b: &Budget, path: &Path, account: &str, source: &[u8]) -> Result<
     let entries = match extension.as_str() {
         "ofx" | "qfx" => ofx(source, currency)?,
         "qif" => qif(source)?,
-        _ => return Err("Поддерживаются файлы OFX, QFX, QIF и CSV".into()),
+        _ => return Err("Supported files: OFX, QFX, QIF and CSV".into()),
     };
     let mut next = b.clone();
     let mut occurrences = HashMap::new();
@@ -211,7 +211,7 @@ fn parse_bytes(b: &Budget, path: &Path, account: &str, source: &[u8]) -> Result<
             transfer: None,
             splits,
         })
-        .map_err(|e| format!("Операция {}: {e}", index + 1))?;
+        .map_err(|e| format!("Transaction {}: {e}", index + 1))?;
         next.register_meta.insert(
             tid,
             crate::register::ImportState {
@@ -230,18 +230,16 @@ fn category(b: &mut Budget, name: &str) -> Result<Option<String>> {
         return Ok(None);
     }
     if name.starts_with('[') {
-        return Err(
-            "Импорт перевода QIF требует связанных счетов. Используйте форму перевода.".into(),
-        );
+        return Err("QIF transfers require linked accounts. Use the transfer form.".into());
     }
     let (group, name) = name
         .split_once(':')
         .map(|(g, n)| (g.trim(), n.trim()))
-        .unwrap_or(("Импорт", name));
+        .unwrap_or(("Import", name));
     if let Some(found) = b
         .categories
         .iter()
-        .find(|c| c.name == name && (group == "Импорт" || c.group == group))
+        .find(|c| c.name == name && (group == "Import" || c.group == group))
     {
         return Ok(Some(found.id.clone()));
     }
@@ -261,19 +259,17 @@ fn date(source: &str) -> Result<String> {
         .iter()
         .find_map(|format| chrono::NaiveDate::parse_from_str(&source, format).ok())
         .map(|d| d.to_string())
-        .ok_or_else(|| "Не удалось распознать дату".into())
+        .ok_or_else(|| "Date could not be parsed".into())
 }
 fn ofx(source: &str, currency: &str) -> Result<Vec<Entry>> {
     let upper = source.to_ascii_uppercase();
     if let Some(found) = tag(source, &upper, "CURDEF")
         && found != currency
     {
-        return Err("Валюта выписки не совпадает с валютой счёта".into());
+        return Err("The statement currency does not match the account currency".into());
     }
     if upper.contains("<CORRECTACTION>") {
-        return Err(
-            "Выписка содержит исправления банковских операций. Проверьте её перед импортом.".into(),
-        );
+        return Err("The statement contains bank corrections. Review it before importing.".into());
     }
     let mut remainder = source;
     let mut entries = Vec::new();
@@ -282,17 +278,17 @@ fn ofx(source: &str, currency: &str) -> Result<Vec<Entry>> {
         let upper = remainder.to_ascii_uppercase();
         let end = upper
             .find("</STMTTRN>")
-            .ok_or("Незавершённая операция OFX")?;
+            .ok_or("Incomplete OFX transaction")?;
         let record = &remainder[..end];
         let upper = &upper[..end];
         let required = |name: &str| {
             tag(record, upper, name)
                 .filter(|s| !s.is_empty())
-                .ok_or_else(|| format!("В OFX отсутствует поле {name}"))
+                .ok_or_else(|| format!("OFX field {name} is missing"))
         };
         let posted = required("DTPOSTED")?;
         entries.push(Entry {
-            date: date(posted.get(..8).ok_or("Некорректная дата OFX")?)?,
+            date: date(posted.get(..8).ok_or("Invalid OFX date")?)?,
             value: required("TRNAMT")?.into(),
             bank_id: tag(record, upper, "FITID")
                 .filter(|s| !s.is_empty())
@@ -312,7 +308,7 @@ fn ofx(source: &str, currency: &str) -> Result<Vec<Entry>> {
         remainder = &remainder[end + 10..];
     }
     if entries.is_empty() {
-        return Err("В выписке OFX не найдены операции".into());
+        return Err("No transactions found in the OFX statement".into());
     }
     Ok(entries)
 }
@@ -345,7 +341,7 @@ fn decode(source: &str) -> Result<String> {
                     entity.strip_prefix('#').and_then(|n| n.parse().ok())
                 };
                 code.and_then(char::from_u32)
-                    .ok_or("Неизвестный символ XML в выписке")?
+                    .ok_or("Unknown XML character in statement")?
             }
         };
         result.push(c);
@@ -365,7 +361,9 @@ fn qif(source: &str) -> Result<Vec<Entry>> {
             if in_account {
                 accounts += 1;
                 if accounts > 1 {
-                    return Err("Выберите QIF с одним счётом для импорта в выбранный счёт".into());
+                    return Err(
+                        "Choose a single-account QIF file to import into this account".into(),
+                    );
                 }
             }
             if let Some(kind) = line.strip_prefix("!Type:")
@@ -373,7 +371,7 @@ fn qif(source: &str) -> Result<Vec<Entry>> {
                     .iter()
                     .any(|t| kind.eq_ignore_ascii_case(t))
             {
-                return Err("Этот тип операций QIF пока не поддерживается".into());
+                return Err("This QIF transaction type is not supported yet".into());
             }
             continue;
         }
@@ -387,7 +385,7 @@ fn qif(source: &str) -> Result<Vec<Entry>> {
             }
             continue;
         }
-        let (code, value) = line.split_at_checked(1).ok_or("Некорректная строка QIF")?;
+        let (code, value) = line.split_at_checked(1).ok_or("Invalid QIF line")?;
         match code {
             "D" => current.date = value.into(),
             "T" | "U" => current.value = value.into(),
@@ -401,17 +399,17 @@ fn qif(source: &str) -> Result<Vec<Entry>> {
                 current
                     .splits
                     .last_mut()
-                    .ok_or("Сумма без категории в split QIF")?
+                    .ok_or("QIF split amount has no category")?
                     .1 = value.into()
             }
             _ => {}
         }
     }
     if !current.date.is_empty() {
-        return Err("Незавершённая операция QIF: отсутствует ^".into());
+        return Err("Incomplete QIF transaction: missing ^".into());
     }
     if entries.is_empty() {
-        return Err("В QIF не найдены операции".into());
+        return Err("No transactions found in QIF".into());
     }
     Ok(entries)
 }

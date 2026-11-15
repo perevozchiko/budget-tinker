@@ -13,26 +13,26 @@ impl Budget {
         scheduled: bool,
     ) -> Result<Transaction> {
         if !valid_date(&t.date) {
-            return Err("Дата должна быть в формате ГГГГ-ММ-ДД".into());
+            return Err("Use date format YYYY-MM-DD".into());
         }
         t.validate_income_month()?;
         if t.amount.unsigned_abs() > 100_000_000_000_000 {
-            return Err("Сумма операции превышает лимит".into());
+            return Err("The transaction amount exceeds the limit".into());
         }
         if !scheduled && t.date > today() {
-            return Err("Будущие операции добавляйте как запланированные".into());
+            return Err("Use a scheduled transaction for a future date".into());
         }
         let a = self.account(&t.account)?;
         if a.closed {
-            return Err("Счёт закрыт".into());
+            return Err("Account is closed".into());
         }
         if t.transfer.is_some() {
-            return Err("Для перевода используйте отдельную форму".into());
+            return Err("Use the transfer form for transfers".into());
         }
         if let Some(c) = &t.category
             && !self.categories.iter().any(|x| x.id == *c)
         {
-            return Err("Категория не найдена".into());
+            return Err("Category not found".into());
         }
         self.validate_splits(&t)?;
         if scheduled {
@@ -43,7 +43,7 @@ impl Budget {
         }
         if let Some(old) = self.transactions.iter().find(|old| old.id == t.id) {
             if old.reconciled {
-                return Err("Сверенную операцию нельзя изменять".into());
+                return Err("Reconciled transactions cannot be edited".into());
             }
             if old.amount == t.amount
                 && old.date[..7] == t.date[..7]
@@ -93,15 +93,15 @@ impl Budget {
         memo: &str,
     ) -> Result<()> {
         if from == to || out <= 0 || incoming <= 0 || !valid_date(date) || date > today().as_str() {
-            return Err("Проверьте счета, дату и положительные суммы перевода".into());
+            return Err("Check the accounts, date, and positive transfer amounts".into());
         }
         let a = self.account(from)?.clone();
         let b = self.account(to)?.clone();
         if a.closed || b.closed {
-            return Err("Счёт закрыт".into());
+            return Err("Account is closed".into());
         }
         if a.currency == b.currency && out != incoming {
-            return Err("Суммы перевода в одной валюте должны совпадать".into());
+            return Err("Same-currency transfer amounts must match".into());
         }
         let (out_base, out_snap) = self.to_base(-out, &a.currency, &date[..7])?;
         let (in_base, in_snap) = self.to_base(incoming, &b.currency, &date[..7])?;
@@ -112,14 +112,14 @@ impl Budget {
                 -out,
                 out_base,
                 out_snap,
-                format!("Перевод → {}", b.name),
+                format!("Transfer → {}", b.name),
             ),
             (
                 b.id,
                 incoming,
                 in_base,
                 in_snap,
-                format!("Перевод ← {}", a.name),
+                format!("Transfer ← {}", a.name),
             ),
         ] {
             self.transactions.push(Transaction {

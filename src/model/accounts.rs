@@ -21,13 +21,13 @@ impl Budget {
         account_type: &str,
     ) -> Result<String> {
         if name.trim().is_empty() || !CURRENCIES.contains(&currency) {
-            return Err("Введите название счёта и валюту".into());
+            return Err("Enter an account name and currency".into());
         }
         if !valid_date(date) || date > today().as_str() {
-            return Err("Некорректная дата или дата в будущем".into());
+            return Err("Invalid or future date".into());
         }
         if opening.unsigned_abs() > 100_000_000_000_000 {
-            return Err("Слишком большая сумма".into());
+            return Err("Amount is too large".into());
         }
         let (base_amount, snapshot) = self.to_base(opening, currency, &date[..7])?;
         let account = id();

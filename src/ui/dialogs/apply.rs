@@ -78,15 +78,15 @@ impl App {
                 };
                 if d.second {
                     if tid.is_some() {
-                        return Err("Создайте отдельную операцию для плана".into());
+                        return Err("Create a separate scheduled transaction".into());
                     }
                     if chrono::NaiveDate::parse_from_str(&f[1], "%Y-%m-%d").is_err() {
-                        return Err("Некорректная дата плана".into());
+                        return Err("Invalid schedule date".into());
                     }
                     if !t.splits.is_empty()
                         && t.splits.iter().map(|s| s.amount).sum::<i64>() != t.amount
                     {
-                        return Err("Сумма частей не совпадает".into());
+                        return Err("Split amounts do not match the total".into());
                     }
                     b.scheduled.push(Scheduled {
                         id: id(),
@@ -103,7 +103,7 @@ impl App {
             DialogKind::Transfer => {
                 let from = b.account(&f[0])?.currency.clone();
                 if b.account(&f[1])?.currency != from {
-                    return Err("Перевод между этими счетами пока недоступен".into());
+                    return Err("Transfers between these accounts are currently unavailable".into());
                 }
                 if d.second {
                     scheduled_panel::schedule_transfer(
@@ -141,7 +141,7 @@ impl App {
                     return Err("Starting Debt categories follow the account name. Rename the account, or hide this category when the old debt is paid off.".into());
                 }
                 if f[0].trim().is_empty() || f[1].trim().is_empty() {
-                    return Err("Введите группу и название категории".into());
+                    return Err("Enter a master category and category name".into());
                 }
                 if d.check {
                     if b.transactions.iter().any(|t| {
@@ -159,7 +159,7 @@ impl App {
                         .any(|(key, v)| key.ends_with(&format!("/{cid}")) && *v != 0)
                     {
                         return Err(
-                            "Категория используется. Сначала перенесите операции и назначения."
+                            "This category is in use. Move its transactions and budget assignments first."
                                 .into(),
                         );
                     }
@@ -178,7 +178,7 @@ impl App {
                         .categories
                         .iter_mut()
                         .find(|c| c.id == *cid)
-                        .ok_or("Категория не найдена")?;
+                        .ok_or("Category not found")?;
                     if f[1] != f[8] {
                         c.name = f[1].trim().into();
                     }
@@ -264,16 +264,16 @@ impl App {
             }
             DialogKind::Restore => {
                 if !d.check {
-                    return Err("Подтвердите замену текущего бюджета".into());
+                    return Err("Confirm replacing the current budget".into());
                 }
                 b = store::import_json(Path::new(&f[0]))?;
             }
             DialogKind::AccountSettings(a) => {
                 if f[0].trim().is_empty() {
-                    return Err("Введите название счёта".into());
+                    return Err("Enter an account name".into());
                 }
                 if d.check && b.balance(a, None, false) != 0 {
-                    return Err("Для закрытия счёта его остаток должен быть нулевым".into());
+                    return Err("The account balance must be zero before closing it".into());
                 }
                 b.rename_account(a, &f[0])?;
                 let a = b.accounts.iter_mut().find(|x| x.id == *a).unwrap();

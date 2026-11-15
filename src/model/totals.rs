@@ -152,7 +152,7 @@ impl Budget {
         rule: OverspendingRule,
     ) -> Result<()> {
         if !valid_month(month) || !self.categories.iter().any(|c| c.id == category) {
-            return Err("Некорректный месяц или категория".into());
+            return Err("Invalid month or category".into());
         }
         self.overspending_rules
             .insert(format!("{month}/{category}"), rule);

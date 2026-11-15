@@ -5,7 +5,7 @@ impl Budget {
         self.accounts
             .iter()
             .find(|a| a.id == id)
-            .ok_or("Счёт не найден".into())
+            .ok_or("Account not found".into())
     }
     /// Internal transfers have no category flow. A categorized budget side of
     /// a transfer across the budget boundary does, just like an ordinary row.
@@ -31,10 +31,10 @@ impl Budget {
         id.as_ref()
             .and_then(|id| self.categories.iter().find(|c| c.id == *id))
             .map(|c| c.name.clone())
-            .unwrap_or_else(|| "Доход / без категории".into())
+            .unwrap_or_else(|| "Income / Uncategorized".into())
     }
     pub fn snapshot(&self, month: &str, currency: &str) -> Result<&Snapshot> {
-        self.snapshots.iter().find(|s|s.month==month && s.currency==currency).ok_or_else(||format!("Невозможно рассчитать суммы старого бюджета за {month}: не хватает сохранённых данных."))
+        self.snapshots.iter().find(|s|s.month==month && s.currency==currency).ok_or_else(||format!("Cannot calculate amounts for {month} in this older budget: required saved data is missing."))
     }
     pub fn to_base(
         &self,
@@ -108,19 +108,17 @@ impl Budget {
             || rate <= 0
             || rate > 100_000_000_000_000
         {
-            return Err("Проверьте месяц, валюту и курс".into());
+            return Err("Check the month, currency, and rate".into());
         }
-        let date = NaiveDate::parse_from_str(rate_date, "%Y-%m-%d")
-            .map_err(|_| "Некорректная дата курса")?;
+        let date =
+            NaiveDate::parse_from_str(rate_date, "%Y-%m-%d").map_err(|_| "Invalid rate date")?;
         let end = NaiveDate::parse_from_str(&format!("{}-01", month_shift(month, 1)), "%Y-%m-%d")
             .unwrap();
         if date >= end || date > Local::now().date_naive() {
-            return Err(
-                "Дата курса должна быть не позднее выбранного месяца и сегодняшнего дня".into(),
-            );
+            return Err("Rate date must not be after the selected month or today".into());
         }
         if self.snapshot(month, currency).is_ok() {
-            return Err("Снимок за этот месяц уже зафиксирован и не перезаписывается".into());
+            return Err("This month's snapshot is locked and cannot be overwritten".into());
         }
         self.snapshots.push(Snapshot {
             id: id(),

@@ -20,7 +20,7 @@ pub(super) fn schedule_transfer(b: &mut Budget, draft: TransferDraft<'_>) -> Res
         || draft.amount > 100_000_000_000_000
         || !valid_date(draft.date)
     {
-        return Err("Проверьте счета, дату и положительные суммы перевода".into());
+        return Err("Check the accounts, date, and positive transfer amounts".into());
     }
     let link = id();
     for (account, amount, payee) in [
@@ -99,11 +99,11 @@ fn save_scheduled_draft(b: &mut Budget, editing: &RegisterDraft, repeat: Repeat)
 /// Open an existing scheduled transaction for editing.
 fn open_schedule_editor(app: &mut App, s: &Scheduled) {
     if app.transaction_editor.is_some() {
-        app.notify("Сначала сохраните или отмените текущую строку", true);
+        app.notify("Save or cancel the current row first", true);
         return;
     }
     if app.scheduled_editor.is_some() {
-        app.notify("Сначала сохраните или отмените текущую строку", true);
+        app.notify("Save or cancel the current row first", true);
         return;
     }
     match RegisterDraft::from_scheduled(&app.b, s) {

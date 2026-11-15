@@ -251,7 +251,7 @@ impl<'a> BudgetTotals<'a> {
 
     pub fn month_summary(&self, month: &str) -> Result<MonthSummary> {
         if !valid_month(month) {
-            return Err("Некорректный месяц или категория".into());
+            return Err("Invalid month or category".into());
         }
         let previous = month_shift(month, -1);
         let not_budgeted = self.available(&previous)?;

@@ -108,7 +108,7 @@ impl App {
                             .map(|c| totals.month(self, month).category_balance(&c.id))
                             .sum::<i64>(),
                     ];
-                    for (j, label) in ["Назначено", "Расход / доход", "Остаток"]
+                    for (j, label) in ["Budgeted", "Outflows", "Balance"]
                         .iter()
                         .enumerate()
                     {
@@ -180,14 +180,14 @@ impl App {
                         .filter(|c| c.hidden)
                         .cloned()
                         .map(|mut c| {
-                            c.group = "Скрытые категории".into();
+                            c.group = "Hidden Categories".into();
                             c
                         }),
                 );
                 for group in self.b.category_groups.iter().filter(|g| g.hidden) {
                     cats.push(Category {
                         id: format!("__hidden_group:{}", group.name),
-                        group: "Скрытые категории".into(),
+                        group: "Hidden Categories".into(),
                         name: group.name.clone(),
                         hidden: true,
                     });
@@ -198,14 +198,14 @@ impl App {
                 for c in cats {
                     if group != c.group {
                         group = c.group.clone();
-                        let collapsed = if group == "Скрытые категории" {
+                        let collapsed = if group == "Hidden Categories" {
                             !self.collapsed.contains("__show_hidden")
                         } else {
                             self.collapsed.contains(&group)
                         };
                         let (rect, _) =
                             ui.allocate_exact_size(Vec2::new(total, 23.), egui::Sense::hover());
-                        if group != "Скрытые категории"
+                        if group != "Hidden Categories"
                             && self.dragging_category.is_some()
                             && pointer.is_some_and(|pos| rect.contains(pos))
                         {
@@ -239,7 +239,7 @@ impl App {
                             .notes
                             .get(&note_key)
                             .is_some_and(|note| !note.trim().is_empty());
-                        if group == "Скрытые категории" {
+                        if group == "Hidden Categories" {
                             if let Some(action) =
                                 budget_categories::hidden_row(ui, group_label, &self.b)
                             {
@@ -280,13 +280,13 @@ impl App {
                                 &group,
                                 collapsed,
                                 has_note,
-                                group == "Скрытые категории",
+                                group == "Hidden Categories",
                             ) {
                                 budget_categories::GroupAction::Edit => {
                                     self.open_at(DialogKind::EditGroup(group.clone()), group_label)
                                 }
                                 budget_categories::GroupAction::Toggle => {
-                                    let key = if group == "Скрытые категории" {
+                                    let key = if group == "Hidden Categories" {
                                         "__show_hidden"
                                     } else {
                                         &group
@@ -325,7 +325,7 @@ impl App {
                                 .categories
                                 .iter()
                                 .filter(|c| {
-                                    if group == "Скрытые категории" {
+                                    if group == "Hidden Categories" {
                                         c.hidden
                                     } else {
                                         !c.hidden && c.group == group
@@ -361,8 +361,8 @@ impl App {
                     if c.id.is_empty() {
                         continue;
                     }
-                    if group == "Скрытые категории"
-                        || (group != "Скрытые категории" && self.collapsed.contains(&group))
+                    if group == "Hidden Categories"
+                        || (group != "Hidden Categories" && self.collapsed.contains(&group))
                     {
                         continue;
                     }
@@ -535,7 +535,7 @@ impl App {
                                 );
                                 let response = ui.interact(cell, ui.id().with(("overspending", month, &c.id)), egui::Sense::click())
                                     .on_hover_cursor(egui::CursorIcon::PointingHand)
-                                    .l_on_hover_text("Нажмите, чтобы выбрать правило перерасхода для этой категории.");
+                                    .l_on_hover_text("Click here to determine how to handle overspending for this category.");
                                 if response.clicked() {
                                     self.open_at(DialogKind::Overspending { month: month.clone(), category: c.id.clone() }, cell);
                                 }
@@ -568,7 +568,7 @@ impl App {
                     ui.painter().l_text(
                         rect.left_center() + Vec2::new(8., 0.),
                         egui::Align2::LEFT_CENTER,
-                        "Скрытые категории",
+                        "Hidden Categories",
                         crate::palette::bold(12.),
                         INK,
                     );

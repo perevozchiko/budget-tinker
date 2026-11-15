@@ -106,7 +106,7 @@ impl Draft {
                         ui.ctx(),
                         b.account(&self.account)
                             .map(|a| a.name.clone())
-                            .unwrap_or_else(|_| "Счёт".into()),
+                            .unwrap_or_else(|_| "Account".into()),
                     ))
                     .wrap_mode(egui::TextWrapMode::Truncate)
                     .show_ui(ui, |ui| {
@@ -240,7 +240,7 @@ impl Draft {
             ui,
             cells[5],
             &mut self.memo,
-            "заметка",
+            "memo",
             false,
             ui.id().with((prefix, "memo")),
         );
@@ -248,7 +248,7 @@ impl Draft {
             ui,
             cells[6],
             &mut self.outflow,
-            "расход",
+            "outflow",
             true,
             ui.id().with((prefix, "outflow")),
         );
@@ -256,7 +256,7 @@ impl Draft {
             ui,
             cells[7],
             &mut self.inflow,
-            "приход",
+            "inflow",
             true,
             ui.id().with((prefix, "inflow")),
         );
@@ -292,18 +292,18 @@ impl Draft {
                 .max_rect(footer.shrink2(Vec2::new(4., 3.)))
                 .layout(egui::Layout::right_to_left(egui::Align::Center)),
             |ui| {
-                if classic::small_button(ui, "Отмена").clicked() {
+                if classic::small_button(ui, "Cancel").clicked() {
                     action = Action::Cancel;
                 }
                 if ui
-                    .add(classic::Button::new("Сохранить").small().icon(Glyph::Check))
+                    .add(classic::Button::new("Save").small().icon(Glyph::Check))
                     .clicked()
                 {
                     action = Action::Save;
                 }
                 if ui
                     .add(
-                        classic::Button::new("Сохранить и добавить ещё")
+                        classic::Button::new("Save and add another")
                             .small()
                             .icon(Glyph::Check),
                     )
@@ -312,7 +312,7 @@ impl Draft {
                     action = Action::SaveAnother;
                 }
                 if self.transfer_to.is_none()
-                    && classic::small_button(ui, "Разбить по категориям").clicked()
+                    && classic::small_button(ui, "Split transaction").clicked()
                 {
                     self.splits.push((self.category.clone(), String::new()));
                     reveal_editor = true;
@@ -472,7 +472,7 @@ impl Draft {
                     egui::TextEdit::singleline(value)
                         .id(amount_id)
                         .desired_width(100.)
-                        .hint_text(i18n::tr(ui.ctx(), "− расход / + доход")),
+                        .hint_text(i18n::tr(ui.ctx(), "− outflow / + inflow")),
                 );
                 if classic::small_button(ui, "×").clicked() {
                     remove = Some(i);

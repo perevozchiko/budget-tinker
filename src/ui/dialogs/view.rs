@@ -45,9 +45,9 @@ impl App {
                 RegisterCommand::Schedule { .. } => "Make recurring",
                 _ => "Edit Transactions",
             },
-            DialogKind::Transaction(_) => "Операция",
-            DialogKind::Transfer => "Перевод между счетами",
-            DialogKind::Restore => "Восстановление бюджета",
+            DialogKind::Transaction(_) => "Transaction",
+            DialogKind::Transfer => "Transfer between accounts",
+            DialogKind::Restore => "Restore Budget",
             _ => unreachable!("dedicated form"),
         };
         let mut keep = true;
@@ -86,12 +86,12 @@ impl App {
                             }
                         }
                         DialogKind::Transaction(tid) => {
-                            ui.l_label("Счёт");
+                            ui.l_label("Account");
                             account_combo(ui, "tx_account", &mut d.fields[0], &self.b);
                             ui.end_row();
-                            field(ui, "Дата · ГГГГ-ММ-ДД", &mut d.fields[1]);
-                            field(ui, "Получатель", &mut d.fields[2]);
-                            ui.l_label("Категория");
+                            field(ui, "Date · YYYY-MM-DD", &mut d.fields[1]);
+                            field(ui, "Payee", &mut d.fields[2]);
+                            ui.l_label("Category");
                             let mut income_next = match d.fields[7].as_str() { "current" => Some(false), "next" => Some(true), _ => None };
                             let date = d.fields[1].clone();
                             if let Some(selection) = crate::transaction_editor::category_combo(ui, "tx_category", &mut d.fields[3], &mut income_next, &date, !d.splits.is_empty(), &self.b, 240.) {
@@ -106,52 +106,52 @@ impl App {
                             }
                             d.fields[7] = match income_next { Some(false) => "current", Some(true) => "next", None => "" }.into();
                             ui.end_row();
-                            field(ui, "Сумма · − расход, + доход", &mut d.fields[4]);
-                            field(ui, "Заметка", &mut d.fields[5]);
-                            ui.l_label("Статус");
-                            ui.l_checkbox(&mut d.check, "Подтверждена банком");
+                            field(ui, "Amount · − outflow, + inflow", &mut d.fields[4]);
+                            field(ui, "Memo", &mut d.fields[5]);
+                            ui.l_label("Status");
+                            ui.l_checkbox(&mut d.check, "Cleared");
                             ui.end_row();
                             if tid.is_none() {
-                                ui.l_label("План");
-                                ui.l_checkbox(&mut d.second, "Запланировать, не проводить сейчас");
+                                ui.l_label("Schedule");
+                                ui.l_checkbox(&mut d.second, "Schedule without posting");
                                 ui.end_row();
                                 if d.second {
-                                    ui.l_label("Повторение");
+                                    ui.l_label("Repeat");
                                     repeat_combo(ui, "transaction_repeat", &mut d.fields[6]);
                                     ui.end_row();
                                 }
                             }
                         }
                         DialogKind::Transfer => {
-                            ui.l_label("Со счёта");
+                            ui.l_label("From account");
                             account_combo(ui, "transfer_from", &mut d.fields[0], &self.b);
                             ui.end_row();
-                            ui.l_label("На счёт");
+                            ui.l_label("To account");
                             account_combo(ui, "transfer_to", &mut d.fields[1], &self.b);
                             ui.end_row();
-                            field(ui, "Дата", &mut d.fields[2]);
-                            field(ui, "Сумма", &mut d.fields[3]);
-                            field(ui, "Заметка", &mut d.fields[5]);
-                            ui.l_label("План");
-                            ui.l_checkbox(&mut d.second, "Запланировать, не проводить сейчас");
+                            field(ui, "Date", &mut d.fields[2]);
+                            field(ui, "Amount", &mut d.fields[3]);
+                            field(ui, "Memo", &mut d.fields[5]);
+                            ui.l_label("Schedule");
+                            ui.l_checkbox(&mut d.second, "Schedule without posting");
                             ui.end_row();
                             if d.second {
-                                ui.l_label("Повторение");
+                                ui.l_label("Repeat");
                                 repeat_combo(ui, "transfer_repeat", &mut d.fields[6]);
                                 ui.end_row();
                             }
                         }
                         DialogKind::Restore => {
-                            field(ui, "Путь к JSON", &mut d.fields[0]);
+                            field(ui, "JSON file", &mut d.fields[0]);
                             ui.l_label("");
-                            if classic::button(ui, "Выбрать файл…").clicked()
+                            if classic::button(ui, "Choose File…").clicked()
                                 && let Some(p) = self.choose_file(false, "json", ui.ctx())
                             {
                                 d.fields[0] = p;
                             }
                             ui.end_row();
-                            ui.l_label("Подтверждение");
-                            ui.l_checkbox(&mut d.check, "Заменить текущий бюджет (можно отменить)");
+                            ui.l_label("Confirm");
+                            ui.l_checkbox(&mut d.check, "Replace current budget (can be undone)");
                             ui.end_row();
                         }
                         _ => unreachable!("dedicated form"),
@@ -160,7 +160,7 @@ impl App {
                     DialogKind::Transaction(_) => {
                         ui.add_space(10.);
                         ui.separator();
-                        if classic::small_button(ui, "+ Разбить по категориям").clicked()
+                        if classic::small_button(ui, "+ Split transaction").clicked()
                         {
                             d.splits.push((String::new(), String::new()));
                         }
@@ -181,7 +181,7 @@ impl App {
                     DialogKind::Transfer => {
                         ui.add_space(10.);
                         ui.l_label(
-                            "Укажите сумму перевода. Перевод не считается доходом или расходом.",
+                            "Enter the transfer amount. Transfers are not income or expenses.",
                         );
                     }
                     _ => {}
@@ -193,12 +193,12 @@ impl App {
             });
             chrome::footer(ui, 580., |ui| {
                 if ui
-                    .add(classic::Button::new("Сохранить").icon(classic::Glyph::Check))
+                    .add(classic::Button::new("Save").icon(classic::Glyph::Check))
                     .clicked()
                 {
                     save = true;
                 }
-                if classic::button(ui, "Отмена").clicked() {
+                if classic::button(ui, "Cancel").clicked() {
                     keep = false;
                 }
             });

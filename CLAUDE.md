@@ -28,10 +28,11 @@ application. Judge every feature against that reference, not against modern web 
 
 ## Things that are easy to get wrong
 
-- **Source strings are translation keys.** Many UI and error literals are Russian; the
-  default English interface maps them through `locales/en.json` (`src/i18n.rs`, the
-  `l_label` / `l_text` helpers). A new Russian literal without a catalogue entry shows up
-  untranslated. New strings should be written in English at the source.
+- **Interface text is English at the source.** Write new UI and error strings in English.
+  `locales/stored-text.json` (`src/i18n.rs`, used by the `l_label` / `l_text` helpers) only
+  maps Russian default names that budgets created before the migration still store —
+  categories, groups, generated payees. Do not add interface strings to it, and keep
+  displaying stored names through those helpers so old budgets stay readable.
 - **Totals: use `Budget::totals()`** (`src/model/ledger.rs`) whenever more than one
   category or month value is needed. `category_balance`, `available`, `overspent` and
   `month_summary` on `Budget` each read the whole register; calling them per row per frame

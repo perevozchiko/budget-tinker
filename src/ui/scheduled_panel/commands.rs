@@ -59,7 +59,7 @@ impl App {
             if selected.len() == 1 {
                 open_schedule_editor(self, &selected[0]);
             } else {
-                self.notify("Редактирование доступно для одного плана", true);
+                self.notify("Select a single scheduled transaction to edit", true);
             }
             ui.close();
         }

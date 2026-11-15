@@ -30,7 +30,7 @@ impl App {
 
     pub(in crate::ui) fn start_register_edit(&mut self, transaction: Option<&str>) {
         if self.transaction_editor.is_some() || self.scheduled_editor.is_some() {
-            self.notify("Сначала сохраните или отмените текущую строку", true);
+            self.notify("Save or cancel the current row first", true);
             return;
         }
         match RegisterDraft::new(&self.b, self.account.as_deref(), transaction) {

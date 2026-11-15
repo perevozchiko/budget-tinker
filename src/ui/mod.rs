@@ -30,18 +30,18 @@ const PALE: Color32 = crate::palette::ROW;
 const LINE: Color32 = crate::palette::GRID;
 const RED: Color32 = Color32::from_rgb(190, 68, 61);
 const MONTHS: [&str; 12] = [
-    "ЯНВАРЬ",
-    "ФЕВРАЛЬ",
-    "МАРТ",
-    "АПРЕЛЬ",
-    "МАЙ",
-    "ИЮНЬ",
-    "ИЮЛЬ",
-    "АВГУСТ",
-    "СЕНТЯБРЬ",
-    "ОКТЯБРЬ",
-    "НОЯБРЬ",
-    "ДЕКАБРЬ",
+    "JANUARY",
+    "FEBRUARY",
+    "MARCH",
+    "APRIL",
+    "MAY",
+    "JUNE",
+    "JULY",
+    "AUGUST",
+    "SEPTEMBER",
+    "OCTOBER",
+    "NOVEMBER",
+    "DECEMBER",
 ];
 fn month_name(ctx: &egui::Context, month: &str) -> String {
     let i = month[5..].parse::<usize>().unwrap_or(1) - 1;
@@ -102,11 +102,9 @@ fn category_hover_tooltip(response: &egui::Response, name: &str, note: Option<&s
                 .color(DARK),
         );
         ui.l_label(
-            RichText::new(
-                note.unwrap_or("Нажмите, чтобы переименовать, скрыть или удалить эту категорию."),
-            )
-            .size(12.)
-            .color(DARK),
+            RichText::new(note.unwrap_or("Click to rename, hide, or delete this category."))
+                .size(12.)
+                .color(DARK),
         );
     });
 }
@@ -131,7 +129,7 @@ fn account_combo(ui: &mut egui::Ui, id: &str, value: &mut String, b: &Budget) {
             ui.ctx(),
             b.account(value)
                 .map(|a| a.name.clone())
-                .unwrap_or_else(|_| "Выберите счёт".into()),
+                .unwrap_or_else(|_| "Select an account".into()),
         ))
         .show_ui(ui, |ui| {
             for a in b.accounts.iter().filter(|a| !a.closed) {
@@ -145,13 +143,13 @@ fn category_combo(ui: &mut egui::Ui, id: &str, value: &mut String, b: &Budget) {
         .selected_text(i18n::tr(
             ui.ctx(),
             if value.is_empty() {
-                "Доход / без категории".into()
+                "Income / Uncategorized".into()
             } else {
                 b.category_name(&Some(value.clone()))
             },
         ))
         .show_ui(ui, |ui| {
-            ui.l_selectable_value(value, String::new(), "Доход / без категории");
+            ui.l_selectable_value(value, String::new(), "Income / Uncategorized");
             for c in &b.categories {
                 ui.l_selectable_value(
                     value,
@@ -170,9 +168,9 @@ impl App {
         let prompt = i18n::tr(
             ctx,
             if save {
-                "Сохранить файл"
+                "Save file"
             } else {
-                "Выберите файл для импорта"
+                "Choose a file to import"
             },
         );
         match crate::desktop::choose_file(save, extension, &prompt) {
@@ -304,6 +302,9 @@ mod credit_tests;
 #[cfg(test)]
 #[path = "tests/legacy_import.rs"]
 mod legacy_import_tests;
+#[cfg(test)]
+#[path = "tests/stored_text.rs"]
+mod stored_text_tests;
 
 fn repeat_combo(ui: &mut egui::Ui, id: &str, value: &mut String) {
     egui::ComboBox::from_id_salt(id)

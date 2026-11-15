@@ -37,9 +37,9 @@ impl App {
             .show(ui, |ui| {
                 ui.set_width(sidebar_width);
                 for (kind, page, label) in [
-                    (0, Page::Budget, "Бюджет"),
-                    (1, Page::Reports, "Отчёты"),
-                    (2, Page::Accounts, "Все счета"),
+                    (0, Page::Budget, "Budget"),
+                    (1, Page::Reports, "Reports"),
+                    (2, Page::Accounts, "All Accounts"),
                 ] {
                     let active =
                         self.page == page && (page != Page::Accounts || self.account.is_none());
@@ -147,7 +147,7 @@ impl App {
                     let title = if compact {
                         ["Budget Accts", "Off-Budget Accts", "Closed Accts"][group]
                     } else {
-                        ["Бюджетные счета", "Вне бюджета", "Закрытые счета"][group]
+                        ["Budget Accounts", "Off-Budget Accounts", "Closed Accounts"][group]
                     };
                     let collapsed = match group {
                         0 => self.preferences.budget_collapsed,
@@ -452,11 +452,7 @@ impl App {
         ui.painter().l_text(
             add.left_center() + Vec2::new(24., 0.),
             egui::Align2::LEFT_CENTER,
-            if compact {
-                "Add"
-            } else {
-                "Добавить счёт"
-            },
+            if compact { "Add" } else { "Add Account" },
             FontId::proportional(14.),
             Color32::WHITE,
         );

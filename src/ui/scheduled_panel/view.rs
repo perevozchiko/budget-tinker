@@ -424,7 +424,7 @@ impl App {
                                     {
                                         if self.transaction_editor.is_some() {
                                             self.notify(
-                                                "Сначала сохраните или отмените текущую строку",
+                                                "Save or cancel the current row first",
                                                 true,
                                             );
                                         } else if draft.is_none() {
@@ -451,7 +451,7 @@ impl App {
                                     {
                                         if self.transaction_editor.is_some() {
                                             self.notify(
-                                                "Сначала сохраните или отмените текущую строку",
+                                                "Save or cancel the current row first",
                                                 true,
                                             );
                                         } else if draft.is_none() {

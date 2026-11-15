@@ -38,7 +38,7 @@ is verified; Windows and Linux builds and runtime support remain unverified.
 ## English source migration
 
 - [x] Convert exchange-rate error messages to English at their source.
-- [ ] Replace remaining Russian source strings and retire the translation catalogue without altering stored user data.
+- [x] Replace remaining Russian source strings and retire the translation catalogue without altering stored user data. `locales/stored-text.json` keeps only the default names that older budgets store.
 
 ## Next behavioral work (separate from branding)
 
@@ -110,4 +110,5 @@ See PUBLIC-RELEASE-AUDIT.md for verification and release blockers.
 - [x] Resolve RUSTSEC-2026-0459 and RUSTSEC-2026-0486 by upgrading rusqlite to 0.41.1 (SQLite 3.54.1) and rustix to 1.1.6, with the lockfile, 330-record inventory and notices updated together.
 - [x] Inspect rendered frames of every main screen on synthetic data through the application's own screenshot output (temporary scratch build).
 - [x] Stop labelling uncategorized off-budget inflows (such as an off-budget starting balance) "Income for <month>"; they show no category and are omitted from the QIF category line.
-- [ ] Exercise pointer and keyboard interaction on the committed bundle from a session with Accessibility and Screen Recording permission; scroll Spending Trends with a long history.
+- [x] Exercise pointer and keyboard interaction on the rebuilt bundle through Accessibility, verified by stored data: budget cell edit, Undo/Redo by shortcut and menu, Save a Version.
+- [ ] Inspect the live window visually once screen capture works for the session (still denied over SSH); scroll Spending Trends with a long history.

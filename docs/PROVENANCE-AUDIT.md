@@ -26,7 +26,7 @@ The license decision is recorded in LICENSE-STATUS.md; this provenance inventory
   generated during bundling. The source, edit specification and workflow are in ICON-EDIT.md.
 - `docs/screenshots/budgettinker.png`: real application window with synthetic demo values;
   the screenshot shows the running BudgetTinker application.
-- `locales/en.json`: existing local English labels; no external localization corpus cited.
+- `locales/stored-text.json`: existing local English labels for default names stored by older budgets (a subset of the former `locales/en.json`); no external localization corpus cited.
 - `tests/fixtures/bank/**` and `tests/fixtures/legacy/*.yfull`: small synthetic parser and
   matching scenarios with fabricated records. File/field names retain interoperability.
   The matching expected JSON is financial projections and observations, not app source.

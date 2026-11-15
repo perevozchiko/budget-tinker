@@ -65,13 +65,13 @@ impl Budget {
     pub fn rename_group(&mut self, old: &str, name: &str) -> Result<()> {
         let name = name.trim();
         if name.is_empty() || !self.group_names().iter().any(|g| g == old) {
-            return Err("Введите название существующей группы".into());
+            return Err("Enter the name of an existing group".into());
         }
         if old == name {
             return Ok(());
         }
         if self.group_names().iter().any(|g| g == name) {
-            return Err("Группа с таким названием уже существует".into());
+            return Err("A group with this name already exists".into());
         }
         for group in &mut self.category_groups {
             if group.name == old {
@@ -97,13 +97,13 @@ impl Budget {
         neighbor: Option<(&str, bool)>,
     ) -> Result<()> {
         if !self.group_names().iter().any(|g| g == group) {
-            return Err("Группа не найдена".into());
+            return Err("Group not found".into());
         }
         let source = self
             .categories
             .iter()
             .position(|c| c.id == id)
-            .ok_or("Категория не найдена")?;
+            .ok_or("Category not found")?;
         if neighbor.is_some_and(|(target, _)| target == id) {
             return Ok(());
         }
@@ -112,9 +112,9 @@ impl Budget {
                 .categories
                 .iter()
                 .find(|c| c.id == target)
-                .ok_or("Категория назначения не найдена")?;
+                .ok_or("Destination category not found")?;
             if target_category.group != group || target_category.hidden {
-                return Err("Категория назначения находится в другой группе".into());
+                return Err("The destination category is in another group".into());
             }
         }
         let mut category = self.categories.remove(source);
@@ -134,7 +134,7 @@ impl Budget {
     }
     pub fn set_group_hidden(&mut self, group: &str, hidden: bool) -> Result<()> {
         if !self.group_names().iter().any(|g| g == group) {
-            return Err("Группа не найдена".into());
+            return Err("Group not found".into());
         }
         for metadata in &mut self.category_groups {
             if metadata.name == group {
@@ -156,7 +156,7 @@ impl Budget {
             .map(|c| c.id.clone())
             .collect();
         if ids.is_empty() && !self.category_groups.iter().any(|g| g.name == group) {
-            return Err("Группа не найдена".into());
+            return Err("Group not found".into());
         }
         let uses_category = |t: &Transaction| {
             t.category.as_ref().is_some_and(|c| ids.contains(c))
@@ -170,7 +170,7 @@ impl Budget {
                 *amount != 0 && key.split_once('/').is_some_and(|(_, c)| ids.contains(c))
             })
         {
-            return Err("Группа содержит используемые категории".into());
+            return Err("The group contains categories in use".into());
         }
         self.categories.retain(|c| c.group != group);
         self.category_groups.retain(|g| g.name != group);

@@ -35,4 +35,4 @@ cat > "$app_bundle/Contents/Info.plist" <<PLIST
 PLIST
 python3 scripts/stage-notices.py "$app_bundle/Contents/Resources/Notices"
 codesign --force --deep --sign - "$app_bundle"
-printf 'Готово: %s\n' "$app_bundle"
+printf 'Done: %s\n' "$app_bundle"

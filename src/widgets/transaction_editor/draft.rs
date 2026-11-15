@@ -34,9 +34,9 @@ impl Draft {
                 .transactions
                 .iter()
                 .find(|t| t.id == id)
-                .ok_or("Операция не найдена")?;
+                .ok_or("Transaction not found")?;
             if t.transfer.is_some() || t.reconciled {
-                return Err("Нельзя редактировать перевод или сверенную операцию".into());
+                return Err("Transfers and reconciled transactions cannot be edited here".into());
             }
             let currency = &b.account(&t.account)?.currency;
             draft.id = Some(id.into());

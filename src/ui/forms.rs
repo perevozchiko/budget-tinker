@@ -3,17 +3,17 @@ use super::*;
 mod account_settings;
 
 const ACCOUNT_TYPES: &[(&str, &str)] = &[
-    ("checking", "Текущий счёт"),
-    ("savings", "Сберегательный счёт"),
-    ("credit", "Кредитная карта"),
-    ("cash", "Наличные"),
-    ("line_of_credit", "Кредитная линия"),
+    ("checking", "Checking"),
+    ("savings", "Savings"),
+    ("credit", "Credit Card"),
+    ("cash", "Cash"),
+    ("line_of_credit", "Line of Credit or Other Credit"),
     ("paypal", "PayPal"),
-    ("merchant", "Торговый счёт"),
-    ("investment", "Инвестиционный счёт"),
-    ("mortgage", "Ипотека"),
-    ("asset", "Другой актив (дом, машина и т. п.)"),
-    ("liability", "Другой кредит или обязательство"),
+    ("merchant", "Merchant Account"),
+    ("investment", "Investment Account"),
+    ("mortgage", "Mortgage"),
+    ("asset", "Other Asset (House, Car, etc)"),
+    ("liability", "Other Loan or Liability"),
 ];
 
 pub(super) fn account_type(ui: &mut egui::Ui, value: &mut String, width: f32) -> bool {
@@ -27,7 +27,7 @@ pub(super) fn account_type(ui: &mut egui::Ui, value: &mut String, width: f32) ->
                     .iter()
                     .find(|(id, _)| *id == value)
                     .map(|(_, name)| *name)
-                    .unwrap_or("Выберите тип счёта…"),
+                    .unwrap_or("Select an Account Type…"),
             ))
             .font(crate::palette::bold(13.)),
         )
@@ -308,18 +308,18 @@ impl App {
             _ => 490.,
         };
         let title = match &d.kind {
-            DialogKind::AccountSettings(_) => "Свойства счёта",
+            DialogKind::AccountSettings(_) => "Account Properties",
             DialogKind::AdjustBalance(a) => {
                 let name = &self.b.account(a).expect("existing account").name;
                 &format!("Adjust balance for '{name}'")
             }
-            DialogKind::Reconcile(_) => "Сверка счёта",
+            DialogKind::Reconcile(_) => "Reconcile Account",
             DialogKind::Category => "Add new category",
             DialogKind::NewGroup => "Add new master category",
-            DialogKind::EditCategory(_) => "Изменить категорию",
-            DialogKind::EditGroup(_) => "Изменить группу",
-            DialogKind::Overspending { .. } => "Настройки перерасхода",
-            DialogKind::Note(_) => "Заметка",
+            DialogKind::EditCategory(_) => "Edit category",
+            DialogKind::EditGroup(_) => "Edit master category",
+            DialogKind::Overspending { .. } => "Overspending Settings",
+            DialogKind::Note(_) => "Memo",
             _ => unreachable!(),
         };
         let mut save = false;
@@ -391,32 +391,32 @@ impl App {
                         }
                         if matches!(d.kind, DialogKind::EditCategory(_)) {
                             ui.add_space(10.);
-                            if action_link(ui, if d.second { "Показать эту категорию" } else { "Скрыть эту категорию" }, false) { visibility_action = true; }
-                            if !debt && action_link(ui, if d.check { "Отменить удаление категории" } else { "Удалить эту категорию" }, true) { d.check = !d.check; }
-                            if d.check { ui.l_label(RichText::new("Удаление доступно, если нет операций, планов и ненулевых назначений.").size(12.).color(RED)); }
+                            if action_link(ui, if d.second { "Show this category" } else { "Hide this category" }, false) { visibility_action = true; }
+                            if !debt && action_link(ui, if d.check { "Cancel category deletion" } else { "Delete this category" }, true) { d.check = !d.check; }
+                            if d.check { ui.l_label(RichText::new("Deletion is available when there are no transactions, scheduled transactions, or nonzero allocations.").size(12.).color(RED)); }
                         }
                     }
                     DialogKind::NewGroup => { first_field_style(ui, &mut d.fields[0], &mut d.focus, width - 40., true); }
                     DialogKind::EditGroup(group) => {
                         first_field_style(ui, &mut d.fields[0], &mut d.focus, width - 40., true);
                         ui.add_space(10.);
-                        if action_link(ui, if d.second { "Показать эту группу" } else { "Скрыть эту группу" }, false) {
+                        if action_link(ui, if d.second { "Show this Master Category (and its sub-categories)" } else { "Hide this Master Category (and its sub-categories)" }, false) {
                             visibility_action = true;
                         }
-                        if action_link(ui, if d.check { "Отменить удаление группы" } else { "Удалить эту группу" }, true) {
+                        if action_link(ui, if d.check { "Cancel group deletion" } else { "Delete this Master Category (and its sub-categories)" }, true) {
                             d.check = !d.check;
                         }
                         if d.check {
-                            ui.l_label(RichText::new(format!("Категорий в группе: {}. Удаление доступно, если они не используются.", self.b.categories.iter().filter(|c| c.group == *group).count())).size(11.).color(RED));
+                            ui.l_label(RichText::new(format!("Categories in group: {}. You can delete unused categories.", self.b.categories.iter().filter(|c| c.group == *group).count())).size(11.).color(RED));
                         }
                     }
                     DialogKind::Overspending { month, category } => {
                         let name = self.b.category_name(&Some(category.clone()));
                         ui.l_label(RichText::new(format!("{} · {}", i18n::tr(ctx, &name), month_name(ctx, month))).strong());
-                        ui.l_label("Как учитывать перерасход по этой категории?");
-                        ui.radio_value(&mut d.check, false, i18n::tr(ctx, "Вычесть из доступного бюджета следующего месяца"));
-                        ui.radio_value(&mut d.check, true, i18n::tr(ctx, "Вычесть из остатка категории следующего месяца →"));
-                        ui.l_label(RichText::new("Правило действует с выбранного месяца до следующего изменения.").size(11.).color(Color32::GRAY));
+                        ui.l_label("How do you want to handle overspending for this category?");
+                        ui.radio_value(&mut d.check, false, i18n::tr(ctx, "Subtract it from next month's \"Available to Budget\""));
+                        ui.radio_value(&mut d.check, true, i18n::tr(ctx, "Subtract it from next month's category balance →"));
+                        ui.l_label(RichText::new("Applies from this month until the next change.").size(11.).color(Color32::GRAY));
                     }
                     DialogKind::Note(key) => {
                         let subject = if let Some(id) = key.strip_prefix("category:") {
@@ -443,13 +443,13 @@ impl App {
                     DialogKind::AccountSettings(_) => !d.fields[0].trim().is_empty(),
                     _ => true,
                 };
-                let label = match d.kind { DialogKind::Reconcile(_) => "Begin Reconciliation", DialogKind::AdjustBalance(_) => "Adjust Balance", DialogKind::EditCategory(_) | DialogKind::EditGroup(_) => "Готово", _ => "Сохранить" };
+                let label = match d.kind { DialogKind::Reconcile(_) => "Begin Reconciliation", DialogKind::AdjustBalance(_) => "Adjust Balance", DialogKind::EditCategory(_) | DialogKind::EditGroup(_) => "Done", _ => "Save" };
                 if compact {
                     if ui.add_enabled_ui(enabled, |ui| compact_dialog_button(ui, "Done", true)).inner.clicked() { save = true; }
                     if compact_dialog_button(ui, "Cancel", false).clicked() { cancel = true; }
                 } else {
                     if ui.add_enabled(enabled, classic::Button::new(label).primary()).clicked() { save = true; }
-                    if classic::button(ui, "Отмена").clicked() { cancel = true; }
+                    if classic::button(ui, "Cancel").clicked() { cancel = true; }
                 }
             });
         });
@@ -474,7 +474,7 @@ impl App {
                             .categories
                             .iter_mut()
                             .find(|category| category.id == *id)
-                            .ok_or("Категория не найдена")?;
+                            .ok_or("Category not found")?;
                         category.hidden = hidden;
                         Ok(())
                     });
@@ -580,7 +580,7 @@ impl App {
                     }
                     ui.add_space(2.);
                     ui.horizontal(|ui| {
-                        if action_link(ui, "Удалить заметку", true) {
+                        if action_link(ui, "Delete Note", true) {
                             delete = true;
                         }
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {

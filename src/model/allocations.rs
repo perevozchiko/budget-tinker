@@ -20,7 +20,7 @@ impl Budget {
     }
     pub fn allocate(&mut self, month: &str, category: &str, value: i64) -> Result<()> {
         if !valid_month(month) || !self.categories.iter().any(|c| c.id == category) {
-            return Err("Некорректный месяц или категория".into());
+            return Err("Invalid month or category".into());
         }
         self.allocations
             .insert(format!("{month}/{category}"), value);

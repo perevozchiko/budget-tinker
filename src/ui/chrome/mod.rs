@@ -75,7 +75,7 @@ fn account_header(ui: &mut egui::Ui, width: f32) {
         .inner_margin(Margin::symmetric(20, 11))
         .show(ui, |ui| {
             ui.set_width(width - 40.);
-            ui.l_label(RichText::new("Создать новый счёт").size(18.).color(INK));
+            ui.l_label(RichText::new("Create a New Account").size(18.).color(INK));
         });
     let rect = ui.min_rect();
     ui.painter().hline(

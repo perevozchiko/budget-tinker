@@ -37,7 +37,7 @@ impl Budget {
                 id: id(),
                 account: account.id.clone(),
                 date: today(),
-                payee: "Начальный остаток".into(),
+                payee: "Starting Balance".into(),
                 memo: String::new(),
                 amount: balance,
                 base_amount,
@@ -55,30 +55,30 @@ impl Budget {
     pub fn new(base: &str) -> Self {
         let groups = [
             (
-                "Ежемесячные счета",
-                vec!["Аренда / ипотека", "Электричество", "Интернет", "Телефон"],
+                "Monthly Bills",
+                vec!["Rent/Mortgage", "Electricity", "Internet", "Phone"],
             ),
             (
-                "Повседневные расходы",
+                "Everyday Expenses",
                 vec![
-                    "Продукты",
-                    "Кафе и рестораны",
-                    "Транспорт",
-                    "Здоровье",
-                    "Одежда",
-                    "Для дома",
+                    "Groceries",
+                    "Restaurants",
+                    "Transportation",
+                    "Medical",
+                    "Clothing",
+                    "Household Goods",
                 ],
             ),
             (
-                "На чёрный день",
-                vec!["Резервный фонд", "Ремонт", "Страхование"],
+                "Rainy Day Funds",
+                vec!["Emergency Fund", "Home Maintenance", "Insurance"],
             ),
-            ("Цели накоплений", vec!["Отпуск", "Крупные покупки"]),
-            ("Обязательства", vec!["Платежи по кредитам"]),
+            ("Savings Goals", vec!["Vacation", "Major Purchases"]),
+            ("Debt", vec!["Loan Payment"]),
         ];
         Self {
             version: 1,
-            name: "Мой бюджет".into(),
+            name: "My Budget".into(),
             base: base.into(),
             accounts: vec![],
             categories: groups

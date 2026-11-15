@@ -58,7 +58,7 @@ impl App {
                 ui.set_min_height(365.);
                 if c.payee.is_empty() {
                     ui.add_space(160.);
-                    ui.l_label("Выберите получателя для редактирования");
+                    ui.l_label("Select a payee to edit");
                 } else {
                     ui.l_label(RichText::new(&c.payee).font(crate::palette::bold(16.)));
                     let count = self
@@ -72,13 +72,13 @@ impl App {
                                 })
                         })
                         .count();
-                    ui.l_label(format!("Операций: {count}"));
+                    ui.l_label(format!("Transactions: {count}"));
                     ui.add_space(15.);
-                    ui.l_label("Новое название:");
+                    ui.l_label("New name:");
                     ui.add(egui::TextEdit::singleline(&mut c.renamed_payee).desired_width(300.));
-                    if classic::button(ui, "Переименовать").clicked() {
+                    if classic::button(ui, "Rename").clicked() {
                         if c.renamed_payee.trim().is_empty() {
-                            c.error = "Введите название получателя".into();
+                            c.error = "Enter a payee name".into();
                         } else {
                             let old = c.payee.clone();
                             let name = c.renamed_payee.trim().to_owned();
@@ -102,12 +102,9 @@ impl App {
                         .cloned()
                         .unwrap_or_default();
                     let mut changed = ui
-                        .l_checkbox(
-                            &mut rule.listed,
-                            "Показывать и автозаполнять этого получателя",
-                        )
+                        .l_checkbox(&mut rule.listed, "List and autocomplete this payee")
                         .changed();
-                    ui.l_label("Автоматически выбирать категорию:");
+                    ui.l_label("Automatically categorize this payee as:");
                     let before = rule.category.clone();
                     let mut category = rule.category.clone().unwrap_or_default();
                     category_combo(ui, "payee_category", &mut category, &self.b);
@@ -118,7 +115,7 @@ impl App {
                     };
                     changed |= before != rule.category;
                     ui.add_space(8.);
-                    ui.l_label("Переименовывать импорт, если получатель содержит:");
+                    ui.l_label("Rename imported transactions if the payee contains:");
                     let input = ui
                         .add(egui::TextEdit::singleline(&mut c.rename_pattern).desired_width(300.));
                     rule.rename_contains = c.rename_pattern.clone();
@@ -138,7 +135,7 @@ impl App {
                         }
                     }
                     ui.add_space(20.);
-                    if classic::button(ui, "Показать операции").clicked() {
+                    if classic::button(ui, "Show Transactions").clicked() {
                         self.page = Page::Accounts;
                         self.account = None;
                         self.search = c.payee.clone();
@@ -149,13 +146,13 @@ impl App {
         });
         ui.separator();
         ui.horizontal(|ui| {
-            ui.l_label("Автозаполнение:");
+            ui.l_label("Autocomplete (all payees):");
             let changed = ui
-                .l_checkbox(&mut self.preferences.autocomplete_category, "Категория")
+                .l_checkbox(&mut self.preferences.autocomplete_category, "Category")
                 .changed()
-                | ui.l_checkbox(&mut self.preferences.autocomplete_memo, "Заметка")
+                | ui.l_checkbox(&mut self.preferences.autocomplete_memo, "Memo")
                     .changed()
-                | ui.l_checkbox(&mut self.preferences.autocomplete_amount, "Сумма")
+                | ui.l_checkbox(&mut self.preferences.autocomplete_amount, "Amount")
                     .changed();
             if changed {
                 self.save_preferences();

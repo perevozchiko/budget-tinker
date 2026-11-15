@@ -349,6 +349,6 @@ fn index_keeps_prefix_activity_and_invalid_month_errors() {
     assert!(totals.month_summary("2025-13").is_err());
     assert_eq!(
         totals.month_summary("2025"),
-        Err("Некорректный месяц или категория".into())
+        Err("Invalid month or category".into())
     );
 }

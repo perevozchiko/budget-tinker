@@ -32,7 +32,7 @@ impl App {
                     self.register_edit_menu(ui, false);
                 });
             if ui
-                .add(classic::Button::new("Импорт").icon(classic::Glyph::Import))
+                .add(classic::Button::new("Import").icon(classic::Glyph::Import))
                 .clicked()
             {
                 self.open(DialogKind::Import);
@@ -206,15 +206,7 @@ impl App {
                 );
                 let mut x = header.left();
                 let labels = [
-                    "",
-                    "Счёт",
-                    "Дата",
-                    "Получатель",
-                    "Категория",
-                    "Заметка",
-                    "Расход",
-                    "Приход",
-                    "C",
+                    "", "Account", "Date", "Payee", "Category", "Memo", "Outflow", "Inflow", "C",
                     "",
                 ];
                 for i in crate::register_view::ORDER {
@@ -338,7 +330,7 @@ impl App {
                                     ui.painter().l_text(
                                         rect.left_center() + Vec2::new(18., 0.),
                                         egui::Align2::LEFT_CENTER,
-                                        "Добавьте операцию или импортируйте банковский CSV",
+                                        "Add a transaction or import a bank CSV",
                                         FontId::proportional(13.),
                                         INK,
                                     );
@@ -350,9 +342,9 @@ impl App {
                                 && t.category.is_none()
                                 && t.income_month.is_none()
                             {
-                                "Перевод".into()
+                                "Transfer".into()
                             } else if !t.splits.is_empty() {
-                                "Несколько категорий".into()
+                                "Split (Multiple Categories)".into()
                             } else {
                                 self.b.transaction_category_name(t)
                             };
@@ -526,7 +518,7 @@ impl App {
                         if ui
                             .add_enabled(
                                 idle,
-                                classic::Button::new("Добавить транзакцию")
+                                classic::Button::new("Add a new transaction")
                                     .small()
                                     .icon(classic::Glyph::Add),
                             )
@@ -537,7 +529,7 @@ impl App {
                         if ui
                             .add_enabled(
                                 idle,
-                                classic::Button::new("Сделать перевод")
+                                classic::Button::new("Make a transfer")
                                     .small()
                                     .icon(classic::Glyph::Transfer),
                             )

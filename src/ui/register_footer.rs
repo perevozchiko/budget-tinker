@@ -279,10 +279,10 @@ pub fn show(ui: &mut egui::Ui, rect: Rect, totals: Summary<'_>, reconcile: bool)
             );
         }
     }
-    if silver_button(ui, schedule_rect, "Плановые\nоперации", true) {
+    if silver_button(ui, schedule_rect, "Scheduled\nTransactions", true) {
         action = Action::Scheduled;
     }
-    if reconcile && silver_button(ui, reconcile_rect, "Сверить\nсчёт", false) {
+    if reconcile && silver_button(ui, reconcile_rect, "Reconcile\nAccount", false) {
         action = Action::Reconcile;
     }
     action
