@@ -34,7 +34,7 @@ whose crate source and bundled license texts were inspected locally.
 packages, versions, declared licenses, authors, upstream repositories and copied notices.
 Builds include bundled SQLite through libsqlite3-sys; its upstream component terms remain
 separate from BudgetTinker's code. See [dependency notices](docs/third-party/README.md)
-for provenance and selected-license records. All 327 crates now have collected notice records
+for provenance and selected-license records. All 330 crates now have collected notice records
 and SHA-256 checks. See [the dependency audit](docs/DEPENDENCY-AUDIT.md) for font exceptions,
 manual embedded-component review and the owner-approved, deadline-limited RustSec maintenance exception.
 Source paths below refer to the source tree; distribution Notices/ uses a sibling

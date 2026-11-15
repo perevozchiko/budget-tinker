@@ -1,6 +1,6 @@
 # Dependency notice inventory
 
-All **327 locked registry crates** are inventoried, including inactive optional and foreign
+All **330 locked registry crates** are inventoried, including inactive optional and foreign
 target packages. `active_feature_graph` distinguishes the default/all-root-feature graph
 without a platform filter from inventory-only packages. It does not mean linked on macOS.
 Each record preserves the original SPDX declaration, selected permissive branch, upstream
@@ -21,6 +21,10 @@ verbatim. `notice_sources` and `notice_kinds` distinguish other cases:
 - `hexf-parse` explicitly declares CC0-1.0. Its exact manifest and standard CC0 text are
   retained; the canonical text is not misrepresented as an upstream package file.
 - The embedded SQLite public-domain notice is retained separately from its MIT wrapper.
+- `sqlite-wasm-rs` and `rsqlite-vfs` are locked only for rusqlite's wasm32-unknown-unknown
+  target and are never compiled into BudgetTinker. `rsqlite-vfs` declares MIT through its
+  workspace and ships no license file; its record keeps the published manifest and the
+  unmodified LICENSE of `sqlite-wasm-rs` from the same repository, labelled as such.
 - Additional font terms are retained in epaint_default_fonts-0.32.3. They govern the fonts,
   not all application code; see ../DEPENDENCY-AUDIT.md and ../../ATTRIBUTION.md.
 

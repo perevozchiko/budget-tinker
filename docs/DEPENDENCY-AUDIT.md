@@ -1,24 +1,32 @@
-# Dependency license and advisory audit — 2026-10-28
+# Dependency license and advisory audit — 2026-10-28, updated 2026-11-15
 
 ## Scope and actual results
 
-- Cargo.lock: **327 registry crates**, all with preserved declarations, collected notice
+- Cargo.lock: **330 registry crates**, all with preserved declarations, collected notice
   records and verified SHA-256 hashes. [Per-crate decisions](third-party/REVIEW.md) and
   [machine inventory](third-party/inventory.json) cover every locked version.
-- Active feature graph without a target filter: **291 registry crates**, plus BudgetTinker.
-  An additional 36 optional/inactive crates remain in the lock inventory.
+- Active feature graph without a target filter: **292 registry crates**, plus BudgetTinker.
+  An additional 38 optional/inactive crates remain in the lock inventory.
 - Tool: **cargo-deny 0.20.2**, installed only under target/audit-tools, not added as an app dependency.
 - Active licenses: exit **0**, 0 errors and one warning: the CC0 exception for inactive
   `hexf-parse` is unused in that graph. This is expected, not an ignored rejection.
-- Full-inventory licenses: exit **0**, **0 errors, 0 warnings**, 328 notes (327 dependencies
+- Full-inventory licenses: exit **0**, **0 errors, 0 warnings**, 331 notes (330 dependencies
   plus the licensed project package).
 - Both active and full-inventory advisory checks: exit **0**, 0 errors/warnings, with the
   single owner-approved RUSTSEC-2026-0192 exception reported as notes. No other advisory
   is ignored. No other vulnerability or yanked-crate diagnostic was reported.
   This is not an assertion that no undisclosed defect exists.
 - Database: [RustSec advisory-db](https://github.com/RustSec/advisory-db), revision
-  `40f5be6fb12ed93fc591bf4ab23b7d793b3f2239`, upstream commit date `2026-10-28T09:50:03+01:00`;
-  checked at `2026-10-28T14:24:45.720329+00:00`. Recheck before any real release.
+  `02e2517f457a359fc6d3440ea4560c8ea188fee8`, upstream commit date `2026-11-15T10:59:21+01:00`;
+  checked at `2026-11-15T14:07:05.138287+00:00`. Recheck before any real release.
+
+2026-11-15 update: RUSTSEC-2026-0459 (bundled SQLite before 3.54.0) and RUSTSEC-2026-0486
+(rustix 1.1.5) appeared after the first audit and blocked both advisory checks. They are
+resolved by upgrades, not exceptions: rusqlite 0.37.0 → 0.41.1 with libsqlite3-sys 0.39.1
+(SQLite 3.54.1) and hashlink 0.12.2, and rustix 1.1.5 → 1.1.6. The lockfile gained
+foldhash 0.2.0 and the wasm-only sqlite-wasm-rs 0.6.3 and rsqlite-vfs 0.2.0; foldhash 0.1.5
+and hashbrown 0.15.5 remain locked for inactive optional crates only. No other locked
+version changed and `deny.toml` exceptions are unchanged.
 
 The project package declares MIT OR Apache-2.0 and is checked alongside dependencies:
 `[licenses.private] ignore = false`. `publish = false` prevents accidental crate publishing;
@@ -53,7 +61,7 @@ The wrapper fails if the approved dependency versions/direct depender change or 
 review deadline has arrived. Every advisory except RUSTSEC-2026-0192 remains blocking;
 `unmaintained = "all"`, `unsound = "all"`, and `yanked = "deny"` are explicit.
 
-For all 327 licenses, the script makes a **separate exported Cargo metadata view** in which
+For all 330 licenses, the script makes a **separate exported Cargo metadata view** in which
 all locked packages are audit roots. cargo-deny consumes it via `--metadata-path --workspace`.
 The real manifest, lockfile, workspace and activated app features are not changed. This
 avoids falsely claiming the default graph includes every optional crate in Cargo.lock.
@@ -100,7 +108,7 @@ Manual review supplements Cargo's SPDX scan:
 - Ubuntu Light: Canonical, UFL 1.0. Noto Emoji: Google, OFL 1.1. emoji-icon-font: John
   Slegers, MIT. All notices are included. Copyright/license name-table records extracted
   verbatim from the unchanged fonts are retained in `FONT-METADATA-NOTICES.txt`.
-- SQLite **3.50.2**, bundled by libsqlite3-sys 0.35.0: upstream public-domain dedication
+- SQLite **3.54.1**, bundled by libsqlite3-sys 0.39.1: upstream public-domain dedication
   retained beside the wrapper's MIT license. SQLCipher is disabled; its separate code is
   not shipped as application functionality.
 - `r-efi` AUTHORS contains its actual licensing/copyright text; MIT is selected rather

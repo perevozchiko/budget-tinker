@@ -1474,6 +1474,24 @@
       "LICENSE": "b1181a40b2a7b25cf66fd01481713bc1005df082c53ef73e851e55071b102744"
     },
     "selected_license": "Zlib",
+    "active_feature_graph": false,
+    "component_terms_note": null
+  },
+  {
+    "name": "foldhash",
+    "version": "0.2.0",
+    "authors": [
+      "Orson Peters <orsonpeters@gmail.com>"
+    ],
+    "source": "https://github.com/orlp/foldhash",
+    "license": "Zlib",
+    "notices": [
+      "LICENSE"
+    ],
+    "notice_sha256": {
+      "LICENSE": "b1181a40b2a7b25cf66fd01481713bc1005df082c53ef73e851e55071b102744"
+    },
+    "selected_license": "Zlib",
     "active_feature_graph": true,
     "component_terms_note": null
   },
@@ -1842,7 +1860,7 @@
       "LICENSE-MIT": "ff8f68cb076caf8cefe7a6430d4ac086ce6af2ca8ce2c4e5a2004d4552ef52a2"
     },
     "selected_license": "MIT",
-    "active_feature_graph": true,
+    "active_feature_graph": false,
     "component_terms_note": null
   },
   {
@@ -1865,11 +1883,9 @@
   },
   {
     "name": "hashlink",
-    "version": "0.10.0",
-    "authors": [
-      "kyren <kerriganw@gmail.com>"
-    ],
-    "source": "https://github.com/kyren/hashlink",
+    "version": "0.12.2",
+    "authors": [],
+    "source": "https://github.com/djc/hashlink",
     "license": "MIT OR Apache-2.0",
     "notices": [
       "LICENSE-APACHE",
@@ -2486,7 +2502,7 @@
   },
   {
     "name": "libsqlite3-sys",
-    "version": "0.35.0",
+    "version": "0.39.1",
     "authors": [
       "The rusqlite developers"
     ],
@@ -2497,7 +2513,7 @@
       "SQLITE-PUBLIC-DOMAIN.txt"
     ],
     "notice_sources": {
-      "SQLITE-PUBLIC-DOMAIN.txt": "crate:libsqlite3-sys@0.35.0/sqlite3/sqlite3.c (opening sqliteInt.h notice)"
+      "SQLITE-PUBLIC-DOMAIN.txt": "crate:libsqlite3-sys@0.39.1/sqlite3/sqlite3.c (opening sqliteInt.h notice)"
     },
     "notice_kinds": {
       "SQLITE-PUBLIC-DOMAIN.txt": "upstream-verbatim"
@@ -2505,7 +2521,7 @@
     "embedded_components": [
       {
         "name": "SQLite",
-        "version": "3.50.2",
+        "version": "3.54.1",
         "license": "public-domain",
         "notice": "SQLITE-PUBLIC-DOMAIN.txt",
         "enabled": "bundled, not SQLCipher"
@@ -3997,8 +4013,35 @@
     "component_terms_note": null
   },
   {
+    "name": "rsqlite-vfs",
+    "version": "0.2.0",
+    "authors": [],
+    "source": "https://github.com/Spxg/sqlite-wasm-rs",
+    "license": "MIT",
+    "notices": [
+      "PACKAGE-LICENSE-DECLARATION.toml",
+      "LICENSE"
+    ],
+    "notice_sources": {
+      "PACKAGE-LICENSE-DECLARATION.toml": "crate:rsqlite-vfs@0.2.0/Cargo.toml",
+      "LICENSE": "crate:sqlite-wasm-rs@0.6.3/LICENSE (license file of the shared upstream workspace)"
+    },
+    "notice_kinds": {
+      "PACKAGE-LICENSE-DECLARATION.toml": "upstream-verbatim",
+      "LICENSE": "upstream-verbatim-from-sibling-crate"
+    },
+    "provenance_note": "The published crate declares MIT through its workspace (license.workspace) and ships no license file. The MIT text is the unmodified LICENSE published with sqlite-wasm-rs 0.6.3 from the same repository; it is not presented as a file of this crate. Reached only through sqlite-wasm-rs on wasm32-unknown-unknown; never compiled into BudgetTinker.",
+    "notice_sha256": {
+      "PACKAGE-LICENSE-DECLARATION.toml": "9012cefba7190bf0f4cb2ce41745b3855a4fd935fb8607b1ca49a2ee338e6893",
+      "LICENSE": "e1c1975c3474cce31722836f101a40ffaf1cc784e4d2f38ce3e77b9712934e78"
+    },
+    "selected_license": "MIT",
+    "active_feature_graph": true,
+    "component_terms_note": null
+  },
+  {
     "name": "rusqlite",
-    "version": "0.37.0",
+    "version": "0.41.1",
     "authors": [
       "The rusqlite developers"
     ],
@@ -4099,7 +4142,7 @@
   },
   {
     "name": "rustix",
-    "version": "1.1.5",
+    "version": "1.1.6",
     "authors": [
       "Dan Gohman <dev@sunfishcode.online>",
       "Jakub Konka <kubkon@jakubkonka.com>"
@@ -4538,6 +4581,33 @@
     "notice_sha256": {
       "LICENSE-APACHE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
       "LICENSE-MIT": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    "selected_license": "MIT",
+    "active_feature_graph": true,
+    "component_terms_note": null
+  },
+  {
+    "name": "sqlite-wasm-rs",
+    "version": "0.6.3",
+    "authors": [
+      "Spxg <noz@live.com>"
+    ],
+    "source": "https://github.com/Spxg/sqlite-wasm-rs",
+    "license": "MIT",
+    "notices": [
+      "LICENSE",
+      "SQLITE-PUBLIC-DOMAIN.txt"
+    ],
+    "notice_sources": {
+      "SQLITE-PUBLIC-DOMAIN.txt": "crate:sqlite-wasm-rs@0.6.3/sqlite3/sqlite3.c (opening sqliteInt.h notice)"
+    },
+    "notice_kinds": {
+      "SQLITE-PUBLIC-DOMAIN.txt": "upstream-verbatim"
+    },
+    "provenance_note": "Dependency of rusqlite only for wasm32-unknown-unknown; not selected by the macOS, Windows or Linux desktop targets and never compiled into BudgetTinker. The crate also carries a SQLite amalgamation and C shims (musl excerpts, eyalroz/printf, a SQLCipher shim) whose terms are stated in their source headers; none of them is built or distributed here.",
+    "notice_sha256": {
+      "LICENSE": "e1c1975c3474cce31722836f101a40ffaf1cc784e4d2f38ce3e77b9712934e78",
+      "SQLITE-PUBLIC-DOMAIN.txt": "49cf7bcb103eb3244150a23bb23d840370a4762914faf1b450072a4b03c14670"
     },
     "selected_license": "MIT",
     "active_feature_graph": true,

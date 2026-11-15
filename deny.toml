@@ -1,5 +1,5 @@
 # Local release policy. No target filter: inspect every resolved platform supported
-# by the active Cargo feature graph. See docs/DEPENDENCY-AUDIT.md for the 327-crate inventory.
+# by the active Cargo feature graph. See docs/DEPENDENCY-AUDIT.md for the 330-crate inventory.
 [graph]
 all-features = true
 

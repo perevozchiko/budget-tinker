@@ -4,7 +4,7 @@ Copyright (c) 2026 BudgetTinker contributors.
 Licensed under the MIT License or the Apache License, Version 2.0, at your option.
 See LICENSE-MIT and LICENSE-APACHE. Third-party grants remain separate.
 
-Third-party components keep their own terms and notices. The complete 327-crate
+Third-party components keep their own terms and notices. The complete 330-crate
 inventory, notice hashes, declarations, and upstream sources are in
 third-party/inventory.json inside distribution Notices/, or docs/third-party/
 in source. Alternative MIT/Apache grants are selected where available; no LGPL
@@ -19,8 +19,8 @@ Embedded fonts from epaint_default_fonts 0.32.3:
 These files are under third-party/epaint_default_fonts-0.32.3/ in distribution
 Notices/, or docs/third-party/epaint_default_fonts-0.32.3/ in source.
 
-Bundled SQLite 3.50.2: public-domain dedication, retained in
-libsqlite3-sys-0.35.0/SQLITE-PUBLIC-DOMAIN.txt beside its MIT wrapper notice.
+Bundled SQLite 3.54.1: public-domain dedication, retained in
+libsqlite3-sys-0.39.1/SQLITE-PUBLIC-DOMAIN.txt beside its MIT wrapper notice.
 SQLCipher is not enabled. Other Unicode/BSD/ISC/Zlib/Boost/MIT/Apache notices
 remain in their component directories. Apple frameworks, system libraries and
 build tools are not relicensed as project code.

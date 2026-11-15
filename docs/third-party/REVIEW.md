@@ -1,6 +1,6 @@
 # Locked crate license decisions
 
-Generated from the 327-record verified inventory. `Active` means present without a target filter,
+Generated from the 330-record verified inventory. `Active` means present without a target filter,
 not necessarily linked on the host. Full upstream declarations and notice hashes are in inventory.json.
 
 | Crate | Version | Selected branch | Active | Notice records |
@@ -76,7 +76,8 @@ not necessarily linked on the host. Full upstream declarations and notice hashes
 | fdeflate | 0.3.7 | MIT | yes | 2 |
 | find-msvc-tools | 0.1.15 | MIT | yes | 2 |
 | flate2 | 1.1.10 | MIT | yes | 2 |
-| foldhash | 0.1.5 | Zlib | yes | 1 |
+| foldhash | 0.1.5 | Zlib | no | 1 |
+| foldhash | 0.2.0 | Zlib | yes | 1 |
 | foreign-types | 0.5.0 | MIT | yes | 2 |
 | foreign-types-macros | 0.2.4 | MIT | yes | 2 |
 | foreign-types-shared | 0.3.1 | MIT | yes | 2 |
@@ -95,9 +96,9 @@ not necessarily linked on the host. Full upstream declarations and notice hashes
 | glutin_glx_sys | 0.6.1 | Apache-2.0 | yes | 1 |
 | glutin_wgl_sys | 0.6.1 | Apache-2.0 | yes | 1 |
 | half | 2.7.1 | MIT | yes | 2 |
-| hashbrown | 0.15.5 | MIT | yes | 2 |
+| hashbrown | 0.15.5 | MIT | no | 2 |
 | hashbrown | 0.17.1 | MIT | yes | 2 |
-| hashlink | 0.10.0 | MIT | yes | 2 |
+| hashlink | 0.12.2 | MIT | yes | 2 |
 | heck | 0.5.0 | MIT | no | 2 |
 | hermit-abi | 0.5.3 | MIT | yes | 2 |
 | hexf-parse | 0.2.1 | CC0-1.0 | no | 2 |
@@ -128,7 +129,7 @@ not necessarily linked on the host. Full upstream declarations and notice hashes
 | libloading | 0.8.9 | ISC | yes | 1 |
 | libm | 0.2.16 | MIT | no | 1 |
 | libredox | 0.1.25 | MIT | yes | 1 |
-| libsqlite3-sys | 0.35.0 | MIT | yes | 2 |
+| libsqlite3-sys | 0.39.1 | MIT | yes | 2 |
 | linux-raw-sys | 0.12.1 | MIT | yes | 4 |
 | linux-raw-sys | 0.4.15 | MIT | yes | 4 |
 | litemap | 0.8.3 | Unicode-3.0 | yes | 1 |
@@ -202,12 +203,13 @@ not necessarily linked on the host. Full upstream declarations and notice hashes
 | redox_syscall | 0.5.18 | MIT | yes | 1 |
 | redox_syscall | 0.9.5 | MIT | yes | 1 |
 | renderdoc-sys | 1.1.0 | MIT | no | 2 |
-| rusqlite | 0.37.0 | MIT | yes | 1 |
+| rsqlite-vfs | 0.2.0 | MIT | yes | 2 |
+| rusqlite | 0.41.1 | MIT | yes | 1 |
 | rustc-hash | 1.1.0 | MIT | no | 2 |
 | rustc-hash | 2.1.3 | MIT | no | 2 |
 | rustc_version | 0.4.1 | MIT | yes | 2 |
 | rustix | 0.38.44 | MIT | yes | 4 |
-| rustix | 1.1.5 | MIT | yes | 4 |
+| rustix | 1.1.6 | MIT | yes | 4 |
 | rustversion | 1.0.23 | MIT | yes | 2 |
 | ryu | 1.0.23 | Apache-2.0 | yes | 2 |
 | same-file | 1.0.6 | MIT | yes | 3 |
@@ -229,6 +231,7 @@ not necessarily linked on the host. Full upstream declarations and notice hashes
 | smithay-client-toolkit | 0.20.0 | MIT | yes | 1 |
 | smithay-clipboard | 0.7.3 | MIT | yes | 1 |
 | smol_str | 0.2.2 | MIT | yes | 2 |
+| sqlite-wasm-rs | 0.6.3 | MIT | yes | 2 |
 | stable_deref_trait | 1.2.1 | MIT | yes | 2 |
 | static_assertions | 1.1.0 | MIT | yes | 2 |
 | strum | 0.26.3 | MIT | no | 1 |
