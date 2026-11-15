@@ -106,6 +106,26 @@ fn off_budget_income_and_transfers_do_not_create_deferred_money() {
     summary(&b, "2025-12", [0, 0, 10_000, 0, 10_000]);
 }
 #[test]
+fn off_budget_inflow_without_category_is_not_labelled_as_budget_income() {
+    let (mut b, a) = fixture();
+    let off = b
+        .add_account("Outside", "EUR", false, 50_000, "2025-12-01")
+        .unwrap();
+    let opening = b
+        .transactions
+        .iter()
+        .find(|t| t.account == off)
+        .unwrap()
+        .clone();
+    assert_eq!(b.transaction_category_name(&opening), "");
+    assert_eq!(b.income_contribution(&opening, "2025-12").unwrap(), None);
+
+    b.put_transaction(income(&a, "2025-12-20", None, 100_000))
+        .unwrap();
+    let salary = b.transactions.iter().find(|t| t.account == a).unwrap();
+    assert_eq!(b.transaction_category_name(salary), "Income for December");
+}
+#[test]
 fn foreign_income_holds_frozen_base_value_and_keeps_revaluation_timing() {
     let (mut b, _) = fixture();
     b.add_snapshot("2025-12", "USD", 90_000_000, "2025-12-01", "synthetic")

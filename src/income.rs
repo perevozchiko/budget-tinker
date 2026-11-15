@@ -172,6 +172,14 @@ impl Budget {
         if !t.splits.is_empty() {
             return "Split (Multiple Categories)".into();
         }
+        // Off-budget money never reaches the budget, so it has no income month to name.
+        if t.category.is_none()
+            && t.income_month.is_none()
+            && t.transfer.is_none()
+            && self.account(&t.account).is_ok_and(|a| !a.on_budget)
+        {
+            return String::new();
+        }
         if t.category.is_none()
             && t.splits.is_empty()
             && (t.transfer.is_none() || t.income_month.is_some())

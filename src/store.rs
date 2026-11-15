@@ -588,7 +588,10 @@ pub fn export_qif(b: &Budget, path: &Path) -> Result<()> {
                     line(&category.name)
                 ));
             } else if t.splits.is_empty() && (t.amount > 0 || t.income_month.is_some()) {
-                output.push_str(&format!("L{}\n", b.transaction_category_name(t)));
+                let label = b.transaction_category_name(t);
+                if !label.is_empty() {
+                    output.push_str(&format!("L{label}\n"));
+                }
             }
             for split in &t.splits {
                 output.push_str(&format!(

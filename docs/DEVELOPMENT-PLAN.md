@@ -109,4 +109,5 @@ See PUBLIC-RELEASE-AUDIT.md for verification and release blockers.
 - [x] Align the source audit and AGENTS.md with the tested CI policy: pushes to master and `v*` tags plus manual `workflow_dispatch`; any other trigger fails the audit.
 - [x] Resolve RUSTSEC-2026-0459 and RUSTSEC-2026-0486 by upgrading rusqlite to 0.41.1 (SQLite 3.54.1) and rustix to 1.1.6, with the lockfile, 330-record inventory and notices updated together.
 - [x] Inspect rendered frames of every main screen on synthetic data through the application's own screenshot output (temporary scratch build).
-- [ ] Exercise pointer and keyboard interaction on the committed bundle from a session with Accessibility and Screen Recording permission; check Spending Trends with long histories and the off-budget starting-balance label.
+- [x] Stop labelling uncategorized off-budget inflows (such as an off-budget starting balance) "Income for <month>"; they show no category and are omitted from the QIF category line.
+- [ ] Exercise pointer and keyboard interaction on the committed bundle from a session with Accessibility and Screen Recording permission; scroll Spending Trends with a long history.
