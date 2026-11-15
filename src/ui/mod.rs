@@ -253,6 +253,8 @@ impl Dialog {
 pub struct App {
     store: Store,
     b: Budget,
+    /// Incremented whenever `b` is replaced, so per-frame totals can detect it.
+    revision: u64,
     page: Page,
     month: String,
     account: Option<String>,

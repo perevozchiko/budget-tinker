@@ -34,6 +34,7 @@ impl App {
         self.persist_report_preferences();
         self.store = store;
         self.b = budget;
+        self.revision += 1;
         self.preferences.reports = crate::preferences::Preferences::load(path)
             .unwrap_or_default()
             .reports;

@@ -12,6 +12,7 @@ impl App {
         self.budget_navigation(ui, label_w, count);
         let months: Vec<_> = (0..count).map(|n| month_shift(&self.month, n)).collect();
         self.budget_summary(ui, &months, label_w, col_w);
+        let mut totals = self.frame_totals(&months);
         ui.spacing_mut().item_spacing.y = 0.;
         let body = ui.available_rect_before_wrap();
         ui.painter().rect_filled(
@@ -99,12 +100,12 @@ impl App {
                         self.b
                             .categories
                             .iter()
-                            .map(|c| self.b.activity(month, &c.id))
+                            .map(|c| totals.month(self, month).activity(&c.id))
                             .sum::<i64>(),
                         self.b
                             .categories
                             .iter()
-                            .map(|c| self.b.category_balance(month, &c.id))
+                            .map(|c| totals.month(self, month).category_balance(&c.id))
                             .sum::<i64>(),
                     ];
                     for (j, label) in ["Назначено", "Расход / доход", "Остаток"]
@@ -336,10 +337,10 @@ impl App {
                                     .map(|c| self.b.allocated(month, &c.id))
                                     .sum::<i64>(),
                                 cats.iter()
-                                    .map(|c| self.b.activity(month, &c.id))
+                                    .map(|c| totals.month(self, month).activity(&c.id))
                                     .sum::<i64>(),
                                 cats.iter()
-                                    .map(|c| self.b.category_balance(month, &c.id))
+                                    .map(|c| totals.month(self, month).category_balance(&c.id))
                                     .sum::<i64>(),
                             ];
                             let x = rect.left() + label_w + 8. + i as f32 * (col_w + 8.);
@@ -485,8 +486,8 @@ impl App {
                         let x = rect.left() + label_w + 8. + i as f32 * (col_w + 8.);
                         let values = [
                             self.b.allocated(month, &c.id),
-                            self.b.activity(month, &c.id),
-                            self.b.category_balance(month, &c.id),
+                            totals.month(self, month).activity(&c.id),
+                            totals.month(self, month).category_balance(&c.id),
                         ];
                         for (j, value) in values.into_iter().enumerate() {
                             let cell = egui::Rect::from_min_size(
@@ -503,7 +504,7 @@ impl App {
                                     egui::StrokeKind::Inside,
                                 );
                                 let editing_cell = BudgetCell { month: month.clone(), category: c.id.clone() };
-                                let options = BudgetCellOptions::for_budget(&self.b, &editing_cell, row_hovered, editor.is_editing(&editing_cell));
+                                let options = BudgetCellOptions::for_totals(&self.b, totals.month(self, month), &editing_cell, row_hovered, editor.is_editing(&editing_cell));
                                 editor.show(
                                     ui,
                                     cell,
@@ -658,3 +659,37 @@ mod income_popup;
 
 #[cfg(test)]
 mod editor_tests;
+
+/// Budget-screen totals for the visible months, built from one pass over the register.
+pub(in crate::ui) struct FrameTotals {
+    revision: u64,
+    months: Vec<(String, MonthTotals)>,
+}
+
+impl FrameTotals {
+    /// Rebuilds first if a commit replaced the budget earlier in this frame.
+    pub(in crate::ui) fn month(&mut self, app: &App, month: &str) -> &MonthTotals {
+        if self.revision != app.revision {
+            let months: Vec<_> = self.months.drain(..).map(|(month, _)| month).collect();
+            *self = app.frame_totals(&months);
+        }
+        self.months
+            .iter()
+            .find(|(m, _)| m == month)
+            .map(|(_, totals)| totals)
+            .expect("totals are built for every visible month")
+    }
+}
+
+impl App {
+    pub(in crate::ui) fn frame_totals(&self, months: &[String]) -> FrameTotals {
+        let totals = self.b.totals();
+        FrameTotals {
+            revision: self.revision,
+            months: months
+                .iter()
+                .map(|month| (month.clone(), totals.month(month)))
+                .collect(),
+        }
+    }
+}

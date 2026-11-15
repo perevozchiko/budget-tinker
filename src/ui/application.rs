@@ -81,6 +81,7 @@ impl App {
         let mut app = Self {
             store,
             b,
+            revision: 0,
             page: Page::Budget,
             month: current_month(),
             account: None,
@@ -137,6 +138,7 @@ impl App {
         }
         self.redo.clear();
         self.b = next;
+        self.revision += 1;
         if self
             .reconciliation
             .as_ref()
@@ -185,6 +187,7 @@ impl App {
                         self.redo.push(self.b.clone());
                     }
                     self.b = next;
+                    self.revision += 1;
                     if self
                         .reconciliation
                         .as_ref()

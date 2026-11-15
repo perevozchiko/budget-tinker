@@ -53,6 +53,8 @@ struct Entry {
 
 fn entries(b: &Budget, date: &str, query: &str, special: bool) -> Vec<Entry> {
     let month = valid_date(date).then(|| &date[..7]);
+    // One pass over the register for every listed balance.
+    let totals = month.map(|_| b.totals());
     let query = query.trim().to_lowercase();
     let matches = |label: &str| {
         let label = label.to_lowercase();
@@ -109,7 +111,9 @@ fn entries(b: &Budget, date: &str, query: &str, special: bool) -> Vec<Entry> {
                     choice: Choice::Category(category.id.clone()),
                     label,
                     group: group.clone(),
-                    balance: month.map(|month| b.category_balance(month, &category.id)),
+                    balance: month
+                        .zip(totals.as_ref())
+                        .map(|(month, totals)| totals.category_balance(month, &category.id)),
                 });
             }
         }

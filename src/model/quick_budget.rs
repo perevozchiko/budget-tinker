@@ -19,6 +19,7 @@ impl Budget {
             return Err("Invalid month".into());
         }
         let previous = month_shift(month, -1);
+        let totals = self.totals();
         let values: Result<Vec<_>> = self
             .categories
             .iter()
@@ -38,7 +39,7 @@ impl Budget {
                     QuickBudget::Scheduled => self.scheduled_category_outflows(month, &c.id)?,
                     QuickBudget::ZeroBalance => self
                         .allocated(month, &c.id)
-                        .checked_sub(self.category_balance(month, &c.id))
+                        .checked_sub(totals.category_balance(month, &c.id))
                         .ok_or("Budget amount is too large")?,
                     QuickBudget::ZeroAllocations => 0,
                 };

@@ -531,6 +531,7 @@ pub fn export_budget_csv(b: &Budget, path: &Path) -> Result<()> {
             "Currency",
         ])
         .map_err(|e| e.to_string())?;
+    let totals = b.totals();
     for month in months {
         for cat in &b.categories {
             writer
@@ -540,7 +541,7 @@ pub fn export_budget_csv(b: &Budget, path: &Path) -> Result<()> {
                     cat.name.clone(),
                     plain(b.allocated(&month, &cat.id), &b.base),
                     plain(b.activity(&month, &cat.id), &b.base),
-                    plain(b.category_balance(&month, &cat.id), &b.base),
+                    plain(totals.category_balance(&month, &cat.id), &b.base),
                     b.base.clone(),
                 ])
                 .map_err(|e| e.to_string())?;

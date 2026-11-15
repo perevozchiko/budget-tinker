@@ -376,6 +376,8 @@ mod accounts;
 mod allocations;
 mod categories;
 mod initialization;
+mod ledger;
+pub use ledger::{BudgetTotals, MonthTotals};
 mod quick_budget;
 mod reconciliation;
 mod schedules;

@@ -130,35 +130,9 @@ impl Budget {
             })
             .sum()
     }
+    /// Scans the register once; use [`Budget::totals`] when several values are needed.
     pub fn category_balance(&self, month: &str, category: &str) -> i64 {
-        let mut months: std::collections::BTreeSet<&str> = self
-            .allocations
-            .keys()
-            .chain(self.overspending_rules.keys())
-            .filter_map(|k| k.split_once('/'))
-            .filter(|(m, c)| *c == category && *m <= month)
-            .map(|(m, _)| m)
-            .collect();
-        months.extend(
-            self.transactions
-                .iter()
-                .filter(|t| &t.date[..7] <= month)
-                .map(|t| &t.date[..7]),
-        );
-        months.insert(month);
-        let mut balance = 0;
-        for m in months {
-            balance += self.allocated(m, category) + self.activity(m, category);
-            if m < month
-                && matches!(
-                    self.overspending_rule(m, category),
-                    OverspendingRule::AvailableToBudget
-                )
-            {
-                balance = balance.max(0);
-            }
-        }
-        balance
+        self.totals().category_balance(month, category)
     }
     pub fn overspending_rule(&self, month: &str, category: &str) -> &OverspendingRule {
         self.overspending_rules
@@ -185,45 +159,10 @@ impl Budget {
         Ok(())
     }
     pub fn overspent(&self, month: &str) -> i64 {
-        self.categories
-            .iter()
-            .filter(|c| {
-                matches!(
-                    self.overspending_rule(month, &c.id),
-                    OverspendingRule::AvailableToBudget
-                )
-            })
-            .map(|c| self.category_balance(month, &c.id).min(0))
-            .sum()
+        self.totals().overspent(month)
     }
     pub fn month_summary(&self, month: &str) -> Result<MonthSummary> {
-        if !valid_month(month) {
-            return Err("Некорректный месяц или категория".into());
-        }
-        let previous = month_shift(month, -1);
-        let not_budgeted = self.available(&previous)?;
-        let available = self.available(month)?;
-        let overspent = self.overspent(&previous);
-        let budgeted = self
-            .categories
-            .iter()
-            .map(|c| self.allocated(month, &c.id))
-            .sum();
-        let activity: i64 = self
-            .categories
-            .iter()
-            .map(|c| self.activity(month, &c.id))
-            .sum();
-        let income = self.net_worth(month, true)? - self.net_worth(&previous, true)? - activity
-            + self.deferred_income(&previous)
-            - self.deferred_income(month);
-        Ok(MonthSummary {
-            not_budgeted,
-            overspent,
-            budgeted,
-            available,
-            income,
-        })
+        self.totals().month_summary(month)
     }
     pub fn month_end(month: &str) -> String {
         let next = NaiveDate::parse_from_str(&format!("{}-01", month_shift(month, 1)), "%Y-%m-%d")
@@ -245,12 +184,6 @@ impl Budget {
         Ok(sum)
     }
     pub fn available(&self, month: &str) -> Result<i64> {
-        Ok(self.net_worth(month, true)?
-            - self.deferred_income(month)
-            - self
-                .categories
-                .iter()
-                .map(|c| self.category_balance(month, &c.id))
-                .sum::<i64>())
+        self.totals().available(month)
     }
 }

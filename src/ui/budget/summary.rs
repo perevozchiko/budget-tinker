@@ -9,6 +9,7 @@ impl App {
         col_w: f32,
     ) {
         let collapsed = self.preferences.budget_summary_collapsed;
+        let mut totals = self.frame_totals(months);
         let height = if collapsed { 49. } else { 113. };
         let mut toggle = false;
         let (strip, _) = ui.allocate_exact_size(
@@ -104,9 +105,11 @@ impl App {
                 .map(|c| self.b.allocated(month, &c.id))
                 .sum();
             let prev = month_shift(month, -1);
-            let summary = self.b.month_summary(month).ok();
+            let month_totals = totals.month(self, month);
+            let summary = month_totals.summary.clone().ok();
             let previous = summary.map(|s| s.not_budgeted);
-            let available = self.b.available(month);
+            let available = month_totals.available.clone();
+            let overspent_previous = month_totals.overspent_previous;
             let prev_name = i18n::tr(ui.ctx(), MONTHS[prev[5..].parse::<usize>().unwrap() - 1])
                 .chars()
                 .take(3)
@@ -145,7 +148,7 @@ impl App {
             if !collapsed {
                 for (line, (value, label)) in [
                     previous,
-                    Some(self.b.overspent(&prev)),
+                    Some(overspent_previous),
                     summary.map(|s| s.income),
                     Some(-allocated),
                 ]

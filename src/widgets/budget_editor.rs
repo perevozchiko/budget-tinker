@@ -1,5 +1,5 @@
 use crate::i18n::LocalizedResponse as _;
-use budgettinker::model::{Budget, Result, amount, month_shift, plain};
+use budgettinker::model::{Budget, MonthTotals, Result, amount, month_shift, plain};
 use eframe::egui::{self, Align, Color32, FontId, Rect, Stroke, Vec2};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -25,7 +25,19 @@ impl Default for CellOptions {
     }
 }
 impl CellOptions {
+    #[cfg(test)]
     pub fn for_budget(budget: &Budget, cell: &Cell, row_hovered: bool, editing: bool) -> Self {
+        let totals = budget.totals().month(&cell.month);
+        Self::for_totals(budget, &totals, cell, row_hovered, editing)
+    }
+    /// `totals` must describe `cell.month` of this budget.
+    pub fn for_totals(
+        budget: &Budget,
+        totals: &MonthTotals,
+        cell: &Cell,
+        row_hovered: bool,
+        editing: bool,
+    ) -> Self {
         let previous = month_shift(&cell.month, -1);
         let (average, average_months) = if editing {
             budget.average_category_outflow(&cell.month, &cell.category)
@@ -41,9 +53,9 @@ impl CellOptions {
         Self {
             quick: [
                 budget.allocated(&previous, &cell.category),
-                (-budget.activity(&previous, &cell.category)).max(0),
+                (-totals.previous_activity(&cell.category)).max(0),
                 average,
-                allocated - budget.category_balance(&cell.month, &cell.category),
+                allocated - totals.category_balance(&cell.category),
             ],
             average_months,
             scheduled,
