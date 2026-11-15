@@ -24,7 +24,7 @@ the historical verification below describes that phase.
    Folder reveal uses open -R / explorer.exe / xdg-open as appropriate. Non-report printing
    returns an explicit unsupported result before creating orphaned files outside macOS.
    Optional rate lookup uses curl on PATH outside macOS. See PLATFORMS.md for exact limits.
-4. Actual `.github/workflows/rust.yml` and `.gitignore` exist. CI retains only workflow_dispatch.
+4. Actual `.github/workflows/rust.yml` and `.gitignore` exist. CI runs on pushes to master and `v*` tags and on manual workflow_dispatch; the source audit rejects any other trigger.
    The source ZIP builder includes both hidden paths explicitly, reopens the ZIP and verifies
    every entry/hash. Cargo source candidates exclude builds, data, caches and macOS metadata.
    Root-anchored include patterns and explicit negative rules prevent .DS_Store/AppleDouble leaks.

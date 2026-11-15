@@ -66,6 +66,22 @@ class ReleasePolicyTests(unittest.TestCase):
         self.assertIn('persist-credentials: false', workflow)
         self.assertIn('python3 scripts/audit-dependencies.py --offline', workflow)
 
+    def test_source_audit_accepts_only_the_documented_ci_triggers(self):
+        workflow = (ROOT / '.github/workflows/rust.yml').read_text()
+        self.assertEqual(source.ci_trigger_errors(workflow), [])
+        self.assertEqual(source.ci_trigger_errors('on:\n  workflow_dispatch:\n'), [])
+        push = "on:\n  push:\n    branches:\n      - master\n    tags:\n      - 'v*'\n"
+        manual = '  workflow_dispatch:\n'
+        for rejected in (
+            push,
+            push + '  pull_request:\n' + manual,
+            push + manual + '  schedule:\n    - cron: "0 0 * * *"\n',
+            push.replace('- master', "- '**'") + manual,
+            push.replace("    tags:\n      - 'v*'\n", '') + manual,
+            'name: no triggers\n',
+        ):
+            self.assertNotEqual(source.ci_trigger_errors(rejected), [], rejected)
+
     def test_ci_auto_builds_only_master_and_supports_manual_platforms(self):
         workflow = (ROOT / '.github/workflows/rust.yml').read_text()
         self.assertRegex(

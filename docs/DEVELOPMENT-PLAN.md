@@ -52,7 +52,8 @@ is verified; Windows and Linux builds and runtime support remain unverified.
 - [x] Toggle all month summary details by clicking Available to Budget and persist the display preference.
 - [x] Open month income details with deferred/split income and exact-month Account View navigation.
 - Explicit Uncategorized state for imported bank inflows, with old-document compatibility.
-- Performance checks at 3,000–30,000 transactions and large payee/category lists.
+- [x] Budget-screen calculations at 3,000–30,000 transactions: one-pass totals index, see the 2026-11-15 section.
+- Register and large payee/category list performance: the register still clones and sorts every visible row each frame.
 - Cross-platform native file dialogs and platform helper support.
 
 Public preparation preserves the existing interface, calculations and serialized budget schema.
@@ -99,3 +100,12 @@ See PUBLIC-RELEASE-AUDIT.md for verification and release blockers.
 ## Merge conflict resolution — 2026-10-29
 
 - [x] Preserve both report-filter and account/popup documentation during the merge from master; verify the combined Rust code, release tools and dependency policy.
+
+## Budget totals performance and project check — 2026-11-15
+
+- [x] Replace per-category, per-month register rescans with a one-pass totals index (`Budget::totals`, `src/model/ledger.rs`); the budget screen, summary cards, cell quick-budget options, category picker, Balance-to-zero and budget CSV export share it.
+- [x] Prove equal results against the original scanning calculations on randomized synthetic budgets; add `examples/perf.rs` for repeatable timings.
+- [x] Add CLAUDE.md for Claude Code, importing AGENTS.md.
+- [x] Align the source audit and AGENTS.md with the tested CI policy: pushes to master and `v*` tags plus manual `workflow_dispatch`; any other trigger fails the audit.
+- [x] Resolve RUSTSEC-2026-0459 and RUSTSEC-2026-0486 by upgrading rusqlite to 0.41.1 (SQLite 3.54.1) and rustix to 1.1.6, with the lockfile, 330-record inventory and notices updated together.
+- [ ] Inspect the rebuilt bundle visually from a session with Accessibility and Screen Recording permission.

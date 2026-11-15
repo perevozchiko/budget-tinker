@@ -12,7 +12,7 @@ import importlib.util
 ROOT = Path(__file__).resolve().parent.parent
 DIRECTORIES = {'src', 'tests', 'examples', 'locales', 'assets', 'scripts', 'docs', '.github'}
 ROOT_FILES = {
-    'Cargo.toml', 'Cargo.lock', 'build.rs', '.gitignore', '.gitattributes', 'deny.toml', 'AGENTS.md',
+    'Cargo.toml', 'Cargo.lock', 'build.rs', '.gitignore', '.gitattributes', 'deny.toml', 'AGENTS.md', 'CLAUDE.md',
     'ATTRIBUTION.md', 'CONTRIBUTING.md', 'LICENSE-MIT', 'LICENSE-APACHE',
     'LICENSE-STATUS.md', 'NOTICE', 'README.md', 'SECURITY.md',
 }
@@ -39,6 +39,25 @@ def excluded(path):
     )
 
 
+PUSH_TRIGGER = "  push:\n    branches:\n      - master\n    tags:\n      - 'v*'\n"
+
+
+def ci_trigger_errors(workflow):
+    """Allow manual runs, plus pushes to master and v* tags; nothing else may start CI."""
+    block = re.search(r'^on:\n((?:[ \t]+.*\n|\n)*)', workflow, re.M)
+    if not block:
+        return ['CI workflow has no "on:" trigger mapping']
+    triggers = re.findall(r'^  ([A-Za-z_]+):', block.group(1), re.M)
+    errors = []
+    if 'workflow_dispatch' not in triggers:
+        errors.append('CI must keep the manual workflow_dispatch trigger')
+    if set(triggers) - {'push', 'workflow_dispatch'}:
+        errors.append('CI may only be triggered by workflow_dispatch and pushes to master or v* tags')
+    if 'push' in triggers and not block.group(1).startswith(PUSH_TRIGGER + '  workflow_dispatch:'):
+        errors.append('CI push trigger must be limited to the master branch and v* tags')
+    return errors
+
+
 def main():
     errors = []
     spec = importlib.util.spec_from_file_location('stage_notices', ROOT / 'scripts/stage-notices.py')
@@ -61,8 +80,7 @@ def main():
         if not (ROOT / name).read_text().lstrip().startswith(heading):
             errors.append(f'Missing active standard license text: {name}')
     workflow = (ROOT / '.github/workflows/rust.yml').read_text()
-    if not re.search(r'^on:\n  workflow_dispatch:\s*\n', workflow, re.M) or re.search(r'^  (?:push|pull_request|schedule):', workflow, re.M):
-        errors.append('CI must have workflow_dispatch as its only trigger')
+    errors.extend(ci_trigger_errors(workflow))
     if any(not (ROOT / name).is_file() for name in ('.gitignore', '.gitattributes', '.github/workflows/rust.yml')):
         errors.append('Required .gitignore, .gitattributes or workflow is missing from the actual source tree')
     candidates = []

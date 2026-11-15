@@ -9,7 +9,8 @@ Do not spawn additional agents unless explicitly requested by the user.
 
 ## Structure
 
-- src/model/: serialized data types, money, accounts, transactions, categories, totals and schedules.
+- src/model/: serialized data types, money, accounts, transactions, categories, totals and schedules;
+  ledger.rs is the one-pass totals index (`Budget::totals`) the budget screen must use.
 - src/register.rs: validated register commands, matching and recurrence.
 - src/store.rs: SQLite validation, persistence, JSON and native default paths.
 - src/ui/: application state, Undo/Redo, sidebar, accounts, budget views and dialogs.
@@ -23,7 +24,7 @@ Do not spawn additional agents unless explicitly requested by the user.
 - src/reports.rs, src/report_print/: calculations, portable print layout and native renderer.
 - src/desktop.rs, src/native_menu.rs, src/preferences.rs: platform operations and settings.
 - tests/: financial/persistence integration suites with synthetic legacy/bank fixtures.
-- examples/: synthetic generators and read-only importer examples.
+- examples/: synthetic generators, read-only importer examples and the perf timing example.
 - scripts/: bundling, notice staging, dependency/source audits and verified source ZIP packaging.
 
 ## Data safety
@@ -66,7 +67,7 @@ upstream license texts to make checks pass or suppress RustSec findings silently
 Use scripts/audit-release.py for source candidates and inventory integrity. Use
 scripts/stage-notices.py for all platform packages; it verifies notice hashes first.
 See docs/DEPENDENCY-AUDIT.md for cargo-deny commands, exceptions and current findings.
-Only workflow_dispatch may trigger the existing CI. Tool/cache logs remain under target/.
+CI (rust.yml) runs on pushes to master and `v*` tags and on manual workflow_dispatch; add no other trigger. Tool/cache logs remain under target/.
 
 The only approved advisory exception is RUSTSEC-2026-0192 for the pinned font stack,
 requiring review by 2027-01-28 UTC. Always run scripts/audit-dependencies.py: cargo-deny
